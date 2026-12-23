@@ -1,0 +1,11 @@
+import {chromium} from 'playwright-core';import * as esbuild from 'esbuild';import fs from 'fs';import http from 'http';import path from 'path';
+const dir=path.dirname(new URL(import.meta.url).pathname);
+await esbuild.build({entryPoints:[dir+'/bake-main.js'],bundle:true,format:'esm',outfile:'/tmp/bake/bake.bundle.js',logLevel:'error',nodePaths:[dir+'/../node_modules']});
+fs.copyFileSync(dir+'/bake.html','/tmp/bake/bake.html');
+const srv=http.createServer((q,r)=>{const f='/tmp/bake'+q.url.split('?')[0];r.setHeader('content-type',f.endsWith('.js')?'text/javascript':'text/html');fs.createReadStream(f).on('error',()=>{r.statusCode=404;r.end();}).pipe(r);}).listen(8123);
+const b=await chromium.launch({executablePath:'/opt/pw-browsers/chromium',args:['--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
+const p=await b.newPage();p.on('console',m=>/error|THREE/i.test(m.text())&&console.log(m.text().slice(0,300)));p.on('pageerror',e=>console.log('ERR',e.message));p.setDefaultTimeout(0);
+await p.goto('http://localhost:8123/bake.html');await p.waitForFunction('window.ready',null,{timeout:60000});
+export const run=async(expr,out)=>{const t=Date.now();const d=await p.evaluate(expr);if(out)fs.writeFileSync(out,Buffer.from(d.split(',')[1],'base64'));console.log(out||expr.slice(0,40),((Date.now()-t)/1000).toFixed(1)+'s');return d;};
+const jobs=process.argv.slice(2);for(let i=0;i<jobs.length;i+=2)await run(jobs[i],jobs[i+1]);
+await b.close();srv.close();

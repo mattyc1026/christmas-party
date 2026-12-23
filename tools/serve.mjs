@@ -1,0 +1,2 @@
+import http from 'http';import fs from 'fs';const T={js:'text/javascript',css:'text/css',html:'text/html',webp:'image/webp',png:'image/png',woff2:'font/woff2',webmanifest:'application/json'};
+http.createServer((q,r)=>{let p=q.url.split('?')[0];if(p==='/')p='/index.html';const f='/home/claude/christmas-party/dist-test'+p;r.setHeader('content-type',T[f.split('.').pop()]||'text/plain');fs.createReadStream(f).on('error',()=>{r.statusCode=404;r.end();}).pipe(r);}).listen(8125);
