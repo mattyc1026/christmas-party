@@ -6,7 +6,11 @@ c=Image.open(B+'chars.png');e=Image.open(B+'extra.png')
 s=Image.new('RGBA',(960,250*13));s.paste(c,(0,0));s.paste(e,(0,2500));s.save(A+'chars.webp',quality=86,alpha_quality=90,method=6)
 Image.open(B+'items.png').save(A+'items.webp',quality=86,alpha_quality=90,method=6)
 Image.open(B+'big.png').save(A+'big.webp',quality=86,alpha_quality=90,method=6)
-Image.open(B+'board.png').convert('RGB').save(A+'board.webp',quality=80,method=6)
+# a/board.webp is the original small village map
+Image.open(B+'yeti.png').save(A+'yeti.webp',quality=88,alpha_quality=92,method=6)
+for k in ['candy','ice','northL','candyL','iceL']:Image.open(B+k+'.png').convert('RGB').save(A+f'b_{k}.webp',quality=76,method=6)
+for k,f in [('north','board'),('candy','candy'),('ice','ice')]:
+  t=Image.open(B+f+'.png').convert('RGB');t.resize((360,round(360*t.height/t.width)),Image.LANCZOS).save(A+f't_{k}.webp',quality=80,method=6)
 for k in ['snow','ice','shop','room','roof','slope']:Image.open(B+f'bg_{k}.png').convert('RGB').save(A+f'bg_{k}.webp',quality=80,method=6)
 Image.open(B+'chase.png').save(A+'chase.webp',quality=88,alpha_quality=92,method=6)
 # app icon: square off the white corners by extending the artwork's own colors outward
