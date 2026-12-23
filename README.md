@@ -1,6 +1,6 @@
 # Christmas Party
 
-Multiplayer Christmas board game for up to 8 players with 50 minigames.
+Multiplayer Christmas board game for up to 8 players with 51 minigames.
 
 Play: https://mattyc1026.github.io/christmas-party/
 

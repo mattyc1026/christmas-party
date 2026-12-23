@@ -8,6 +8,7 @@ Image.open(B+'items.png').save(A+'items.webp',quality=86,alpha_quality=90,method
 Image.open(B+'big.png').save(A+'big.webp',quality=86,alpha_quality=90,method=6)
 Image.open(B+'board.png').convert('RGB').save(A+'board.webp',quality=80,method=6)
 for k in ['snow','ice','shop','room','roof','slope']:Image.open(B+f'bg_{k}.png').convert('RGB').save(A+f'bg_{k}.webp',quality=80,method=6)
+Image.open(B+'chase.png').save(A+'chase.webp',quality=88,alpha_quality=92,method=6)
 # app icon: square off the white corners by extending the artwork's own colors outward
 ic=Image.open(sys.argv[1]).convert('RGB');W=ic.width;S=4
 m=Image.new('L',(W*2,W*2),0);ImageDraw.Draw(m).rounded_rectangle((16,16,W*2-16,W*2-16),radius=int(W*2*.232),fill=255);m=m.resize((W,W),Image.LANCZOS)

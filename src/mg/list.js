@@ -31,6 +31,7 @@ export const MGS=[
  d('frost','Frosty Window','Rub the frost off the glass','ffa','room',14,{bot:[120,30]}),
  d('lucky','Lucky Stockings','Pick a stocking and hope','ffa','room',25,{bot:[8,5],luck:1,pay:1,floor:-99}),
  d('bell','Ring the Bell','Wait for the bell to glow, then tap','ffa','snow',22,{bot:[280,70],pay:1}),
+ d('granny','Granny Mow-Down','Swipe to switch lanes, tap to jump. Catch Granny','ffa','slope',28.4,{img:'chase',allAt:100,show:v=>v>=100?(27-(v-100)/10).toFixed(1)+'s':v+'%',end:v=>v>=100?'Got her in '+(27-(v-100)/10).toFixed(1)+'s':'She got away'}),
  d('heave','Sleigh Pull','Tap when the ring meets the bell','team','slope',20,{bot:[40,10]}),
  d('paint','Snow Painters','Drag to cover the snow in your color','team','snow',28,{arena:1}),
  d('toys','Toy Factory','Tap only the toy on the order','team','shop',22,{bot:[17,4]}),

@@ -9,4 +9,5 @@ window.items=(sz,cols,passes)=>{const c=document.createElement('canvas');c.width
 window.bigs=(w,h,passes)=>{const c=document.createElement('canvas');c.width=w*BIG.length;c.height=h;const g=c.getContext('2d');BIG.forEach((n,i)=>g.drawImage(sprite(buildBig(n),w,h,3.1,1.25,{el:.5,passes}),i*w,0));return c.toDataURL('image/png');};
 import {renderBoard} from './scene.js';window.board=(p,s)=>renderBoard(p,s).toDataURL('image/png');
 import {bg} from './bgs.js';window.bg=(k,px,p)=>bg(k,px,p).toDataURL('image/png');
-window.ITEMS=ITEMS;window.ROSTER=ROSTER;window.EXTRA=EXTRA;window.POSES=POSES;window.ready=1;
+window.ITEMS=ITEMS;window.chase=passes=>{const L=[['granny','idle'],['granny','hop'],['granny','win'],['granny','lose'],['mount','idle'],['mount','hop'],['mount','win']];const c=document.createElement('canvas');c.width=240*L.length;c.height=250;const g=c.getContext('2d');L.forEach(([k,p],i)=>{const o=buildChar(k,p);o.rotation.y=0;g.drawImage(sprite(o,240,250,k==='mount'?2.75:2.95,k==='mount'?1.22:1.36,{passes,el:k==='mount'?.34:.26}),i*240,0);});return c.toDataURL('image/png');};
+window.ROSTER=ROSTER;window.EXTRA=EXTRA;window.POSES=POSES;window.ready=1;
