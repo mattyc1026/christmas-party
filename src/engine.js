@@ -16,7 +16,7 @@ export const dur=evs=>evs.reduce((a,e)=>a+(e.t==='move'?e.path.length*340+80:(DU
 
 export function newGame(players,turns,rng){
   const S={turns,round:1,order:[],cur:0,phase:'order',pl:{},star:0,traps:[],left:0,opts:null,mg:null,mgn:0,bag:{},after:null,skip:0};
-  for(const p of players)S.pl[p.id]={id:p.id,n:p.n,ch:p.ch,cpu:!!p.cpu,orn:10,st:0,items:[],pos:START,steps:0,mg:0,gifts:0,kr:0};
+  for(const p of players)S.pl[p.id]={id:p.id,n:p.n,ch:p.ch,cpu:!!p.cpu,lv:p.lv||2,orn:10,st:0,items:[],pos:START,steps:0,mg:0,gifts:0,kr:0};
   S.order=shuffle(rng,players.map(p=>p.id));
   S.star=pick(rng,STARS.filter(n=>dist(START,n,false)<99&&n!==START&&dist(START,n)>5));
   return S;}
@@ -119,9 +119,15 @@ export function step(S,a,r){const ev=[];const p=S.order[S.cur],q=S.pl[p];
   }return null;}
 export const needs=S=>({turn:1,junction:1,star:1,steal:1}[S.phase]?S.order[S.cur]:null);
 export const AUTO={order:'go',mini:'go',end:'go',final:'go'};
-export function cpu(S,r){const p=S.order[S.cur],q=S.pl[p];
-  if(S.phase==='turn'){if(!S.used&&q.items.length){if(q.items.includes('warp')&&q.orn>=COST)return{a:'item',k:'warp'};if(q.items.includes('dice')&&r()<.7)return{a:'item',k:'dice'};for(const k of['coaltrap','icetrap'])if(q.items.includes(k)&&r()<.6){const c=ahead(q.pos,6).filter(n=>n!==S.star&&!S.traps.some(t=>t.n===n));if(c.length)return{a:'item',k,n:pick(r,c)};}}return{a:'roll'};}
-  if(S.phase==='junction'){const d=S.opts.map(n=>[dist(n,S.star,q.items.includes('key')),n]).sort((x,y)=>x[0]-y[0]);return{a:'dir',to:r()<(q.orn>=14?.92:.6)?d[0][1]:pick(r,S.opts)};}
+// computer choices. lv 1 easy, 2 medium, 3 hard. Dice are always fair.
+const value=(from,n)=>{let v=0,c=n;for(let i=0;i<6;i++){const t=NODES[c].t;v+=t==='g'?1:t==='r'?-1.2:t==='k'?-2.5:t==='tree'||t==='thief'?1.5:0;c=NODES[c].next[0];}return v;};
+export function cpu(S,r){const p=S.order[S.cur],q=S.pl[p],lv=q.cpu?q.lv||2:2,odds=[.35,.7,1][lv-1];
+  if(S.phase==='turn'){if(!S.used&&q.items.length){if(q.items.includes('warp')&&q.orn>=COST&&(lv>1||r()<.4))return{a:'item',k:'warp'};if(q.items.includes('dice')&&r()<odds)return{a:'item',k:'dice'};
+      for(const k of['coaltrap','icetrap'])if(q.items.includes(k)&&r()<odds*.9){const c=ahead(q.pos,6).filter(n=>n!==S.star&&!S.traps.some(t=>t.n===n));if(!c.length)continue;let n=pick(r,c);if(lv===3){const hits=n=>others(S,p).filter(o=>{const d=dist(S.pl[o].pos,n);return d>0&&d<=10;}).length;n=c.slice().sort((x,y)=>hits(y)-hits(x))[0];}return{a:'item',k,n};}}return{a:'roll'};}
+  if(S.phase==='junction'){const key=q.items.includes('key');const d=S.opts.map(n=>[dist(n,S.star,key),n]).sort((x,y)=>x[0]-y[0]);if(lv===1)return{a:'dir',to:pick(r,S.opts)};
+    if(lv===3){if(q.orn>=12)return{a:'dir',to:d[0][1]};return{a:'dir',to:S.opts.slice().sort((x,y)=>value(q.pos,y)-value(q.pos,x))[0]};}
+    return{a:'dir',to:r()<(q.orn>=14?.92:.6)?d[0][1]:pick(r,S.opts)};}
   if(S.phase==='star')return{a:'buy',y:true};
-  if(S.phase==='steal'){const s=S.opts.filter(o=>S.pl[o].st>0);if(q.orn>=30&&s.length)return{a:'steal',o:s.sort((x,y)=>S.pl[y].st-S.pl[x].st)[0],w:'star'};const c=S.opts.filter(o=>S.pl[o].orn>0);return c.length?{a:'steal',o:c.sort((x,y)=>S.pl[y].orn-S.pl[x].orn)[0],w:'orn'}:{a:'steal',o:S.opts[0],w:'orn'};}
+  if(S.phase==='steal'){const s=S.opts.filter(o=>S.pl[o].st>0);const c=S.opts.filter(o=>S.pl[o].orn>0);if(lv===1)return{a:'steal',o:pick(r,c.length?c:S.opts),w:'orn'};if(q.orn>=30&&s.length)return{a:'steal',o:s.sort((x,y)=>S.pl[y].st-S.pl[x].st)[0],w:'star'};return c.length?{a:'steal',o:c.sort((x,y)=>S.pl[y].orn-S.pl[x].orn)[0],w:'orn'}:{a:'steal',o:S.opts[0],w:'orn'};}
 }
+export function endNow(S){S.rank=S.order.slice().sort((x,y)=>S.pl[y].st-S.pl[x].st||S.pl[y].orn-S.pl[x].orn);S.phase='over';S.mg=null;S.opts=null;S.ended=1;return S;}

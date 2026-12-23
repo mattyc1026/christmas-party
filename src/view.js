@@ -11,23 +11,28 @@ export const ico=(n,s)=>domItem(n,s);
 const ease=t=>t<.5?2*t*t:1-2*(1-t)*(1-t);
 export class View{
   constructor(o){Object.assign(this,o);// root world S getters
-    const v=this;v.w=document.getElementById('world');v.ov=document.getElementById('over');v.cam={x:1100,y:900,z:.4};v.tg={x:1100,y:900,z:.4};v.tw=new Set();v.P={};v.pl={};v.fast=false;v.trap=[];
-    v.star=$('div','bs star',v.w);$('div','bm',v.star);v.star.append(ico('star',110));v.star.hidden=true;v.star.style.zIndex=1;
-    v.gt=GATES.map(g=>{const from=NODES.find(n=>n.next.includes(g.to)&&gateAt(n.id,g.to)),a=from,b=NODES[g.to];const x=a.px+(b.px-a.px)*.6,y=a.py+(b.py-a.py)*.6+26;const d=$('div','bs',v.w);const s=domBig('gate',112);s.style.left='-56px';s.style.top='-71px';d.append(s);v.pos(d,x,y);return d;});
+    const v=this;v.w=document.getElementById('world');v.ov=document.getElementById('over');v.cam={x:1100,y:900,z:.4};v.tg={x:1100,y:900,z:.4};v.tw=new Set();v.wt=new Set();v.ep=0;v.P={};v.pl={};v.fast=false;v.trap=[];
+    v.star=$('div','bs keep star',v.w);$('div','bm',v.star);v.star.append(ico('star',110));v.star.hidden=true;v.star.style.zIndex=1;
+    v.gt=GATES.map(g=>{const from=NODES.find(n=>n.next.includes(g.to)&&gateAt(n.id,g.to)),a=from,b=NODES[g.to];const x=a.px+(b.px-a.px)*.6,y=a.py+(b.py-a.py)*.6+26;const d=$('div','bs keep',v.w);const s=domBig('gate',112);s.style.left='-56px';s.style.top='-71px';d.append(s);v.pos(d,x,y);return d;});
     v.loop=v.loop.bind(v);addEventListener('resize',()=>{v.fit();v.kick();});v.fit();v.drag();}
   pos(d,x,y,z=0,s=1){d.style.transform=`translate3d(${x}px,${y-z}px,0)${s!==1?` scale(${s})`:''}`;if(d._y!==(y|0)){d._y=y|0;d.style.zIndex=d._z||(y|0);}}
   fit(){const v=this;v.W=innerWidth;v.Hh=innerHeight;v.min=Math.max(v.W/IMG.w,v.Hh/IMG.h);v.near=Math.max(v.min,v.W>v.Hh?v.Hh/760:v.W/640);v.mid=Math.max(v.min,v.near*.66);}
   kick(){if(!this.raf){this.lt=performance.now();this.raf=requestAnimationFrame(this.loop);}}
-  loop(n){const v=this,dt=Math.min(.05,(n-v.lt)/1000);v.lt=n;for(const t of v.tw){t.t+=dt*1000;const k=Math.min(1,t.t/t.d);t.f(k);if(k>=1){v.tw.delete(t);t.r();}}
+  loop(n){const v=this,dt=Math.min(.05,(n-v.lt)/1000);v.lt=n;if(!v.paused)for(const t of v.tw){t.t+=dt*1000;const k=Math.min(1,t.t/t.d);t.f(k);if(k>=1){v.tw.delete(t);t.r();}}
     const c=v.cam,g=v.tg;if(v.follow&&v.P[v.follow]){g.x=v.P[v.follow].x;g.y=v.P[v.follow].y-60;}const k=1-Math.exp(-dt*(v.snap?30:5.2));c.x+=(g.x-c.x)*k;c.y+=(g.y-c.y)*k;c.z+=(g.z-c.z)*k;v.apply();
-    if(v.tw.size||v.follow&&v.moving||Math.abs(g.x-c.x)+Math.abs(g.y-c.y)>.4||Math.abs(g.z-c.z)>.0006)v.raf=requestAnimationFrame(v.loop);else v.raf=0;}
+    if(v.tw.size&&!v.paused||v.follow&&v.moving||Math.abs(g.x-c.x)+Math.abs(g.y-c.y)>.4||Math.abs(g.z-c.z)>.0006)v.raf=requestAnimationFrame(v.loop);else v.raf=0;}
   apply(){const v=this,c=v.cam;const hw=v.W/2/c.z,hh=v.Hh/2/c.z;const oy=(v.W<v.Hh?.03:0)*v.Hh/c.z;const x=Math.min(IMG.w-hw,Math.max(hw,c.x)),y=Math.min(IMG.h-hh,Math.max(hh,c.y+oy));v.ox=v.W/2-x*c.z;v.oy=v.Hh/2-y*c.z;v.w.style.transform=`translate3d(${v.ox}px,${v.oy}px,0) scale(${c.z})`;v.ptr();}
   ptr(){const v=this,e=v.pe||(v.pe=document.getElementById('starptr'));if(!e.firstChild){e.append(document.createElement('i'),ico('star',40));}if(v.sn==null||v.noptr){e.hidden=true;return;}const n=NODES[v.sn],x=n.px*v.cam.z+v.ox,y=(n.py-60)*v.cam.z+v.oy;const m=40,t=v.W<820?132:92,b=v.Hh-(v.W<820?190:110);if(x>0&&x<v.W&&y>t-40&&y<v.Hh-40){e.hidden=true;return;}e.hidden=false;const X=Math.min(v.W-m,Math.max(m,x)),Y=Math.min(b,Math.max(t+m,y));e.style.transform=`translate(${X}px,${Y}px)`;e.firstChild.style.transform=`rotate(${Math.atan2(y-Y,x-X)}rad)`;}
   drag(){const v=this,r=document.getElementById('board');let a=null;r.addEventListener('pointerdown',e=>{if(v.canDrag&&v.canDrag())a=[e.clientX,e.clientY,v.cam.x,v.cam.y];});r.addEventListener('pointermove',e=>{if(!a)return;v.follow=null;v.snap=1;const hw=v.W/2/v.cam.z,hh=v.Hh/2/v.cam.z;v.tg.x=Math.min(IMG.w-hw,Math.max(hw,a[2]-(e.clientX-a[0])/v.cam.z));v.tg.y=Math.min(IMG.h-hh,Math.max(hh,a[3]-(e.clientY-a[1])/v.cam.z));v.kick();});const u=()=>{a=null;v.snap=0;};addEventListener('pointerup',u);addEventListener('pointercancel',u);}
   look(x,y,z){const v=this;v.follow=null;v.snap=0;v.tg.x=x;v.tg.y=y;v.tg.z=z||v.near;v.kick();}
   lookAt(p,z){const v=this;v.snap=0;v.follow=p;v.tg.z=z||v.near;v.kick();}
   tween(d,f){if(this.fast||d<=0||document.hidden){f(1);return Promise.resolve();}return new Promise(r=>{this.tw.add({t:0,d,f,r});this.kick();});}
-  wait(ms){return this.fast?Promise.resolve():new Promise(r=>setTimeout(r,ms));}
+  wait(ms){const v=this;if(v.fast)return Promise.resolve();return new Promise(r=>{const w={left:ms,r};v.wt.add(w);v.arm(w);});}
+  arm(w){const v=this;w.t0=performance.now();if(!v.paused)w.id=setTimeout(()=>{v.wt.delete(w);w.r();},w.left);}
+  // freeze or continue every running animation
+  pause(on){const v=this;if(!!v.paused===on)return;v.paused=on;v.w.parentNode.classList.toggle('pz',on);v.ov.classList.toggle('pz',on);const n=performance.now();for(const w of v.wt){if(on){clearTimeout(w.id);w.left=Math.max(0,w.left-(n-w.t0));}else v.arm(w);}if(!on)v.kick();}
+  // drop whatever was playing and tidy up after it
+  abort(){const v=this;for(const w of v.wt)clearTimeout(w.id);v.wt.clear();v.tw.clear();v.moving=0;v.snap=0;v.fast=false;v.noDice();v.w.querySelectorAll('.bs:not(.keep),.pop,.arrow').forEach(d=>d.remove());for(const p in v.P){const q=v.P[p];q.d.style.visibility='';q.d._y=null;v.cnt(p,null);v.pose(p,'idle');}v.star.style.transform='';document.getElementById('banner').innerHTML='';}
   setup(S){const v=this;for(const p in v.P)v.P[p].d.remove();v.P={};v.pl={};for(const p of S.order){const q=S.pl[p];const d=$('div','pn',v.w);d.style.setProperty('--c',COLOR[q.ch]);$('div','sh',d);$('div','rg',d);const s=domChar(q.ch,'idle',121);d.append(s);v.P[p]={d,s,ch:q.ch,x:0,y:0,node:q.pos};}v.sync(S,true);}
   pose(p,k){const q=this.P[p];if(q.k!==k){q.k=k;setChar(q.s,q.ch,k,121);}}
   flip(p,l){const q=this.P[p];if(q.fl!==l){q.fl=l;q.s.style.transform=l?'scaleX(-1)':'';}}
@@ -37,7 +42,7 @@ export class View{
   sync(S,hard){const v=this;v.S=S;for(const p of S.order){const q=S.pl[p];v.pl[p]={orn:q.orn,st:q.st,items:q.items.slice(),n:q.n,ch:q.ch};v.P[p].node=q.pos;}const ns=new Set(S.order.map(p=>S.pl[p].pos));for(const n of ns){const m=v.slots(n);for(const p in m)if(hard||Math.hypot(v.P[p].x-m[p][0],v.P[p].y-m[p][1])>1)v.put(p,m[p][0],m[p][1]);}
     if(S.phase!=='order')v.setStar(S.star);v.drawTraps(S.traps);v.hud();if(!hard)for(const p of S.order)v.pose(p,'idle');}
   setStar(n){const v=this;v.sn=n;v.star.hidden=n==null;if(n!=null)v.pos(v.star,NODES[n].px,NODES[n].py-4);}
-  drawTraps(t){const v=this;v.trap.forEach(d=>d.remove());v.trap=t.map(q=>{const d=$('div','bs',v.w);const s=ico(q.k,84);s.style.left='-42px';s.style.top='-62px';d.append(s);v.pos(d,NODES[q.n].px,NODES[q.n].py+6);return d;});}
+  drawTraps(t){const v=this;v.trap.forEach(d=>d.remove());v.trap=t.map(q=>{const d=$('div','bs keep',v.w);const s=ico(q.k,84);s.style.left='-42px';s.style.top='-62px';d.append(s);v.pos(d,NODES[q.n].px,NODES[q.n].py+6);return d;});}
   pop(x,y,d,ic='orn_red'){if(this.fast)return;const e=$('div','pop',this.w);e.style.left=x+'px';e.style.top=(y-130)+'px';e.style.zIndex=6000;e.style.color=d>0?'#7dffa8':d<0?'#ff8a8a':'#fff';e.append((d>0?'+':'')+d);if(ic)e.append(ico(ic,46));setTimeout(()=>e.remove(),1250);}
   give(p,d){const v=this;if(!d)return;v.pl[p].orn=Math.max(0,v.pl[p].orn+d);v.pop(v.P[p].x,v.P[p].y,d);v.hud();}
   banner(ch,txt,col,ms=1400){if(this.fast)return;const b=document.getElementById('banner');b.innerHTML='';const d=H('');d.style.cssText=`background:${col};--d:${ms/1000}s`;if(ch)d.append(avatar(ch,58));d.append(txt);b.append(d);setTimeout(()=>d.remove(),ms);}
@@ -45,7 +50,7 @@ export class View{
   conf(o,n=60){const c=$('div','conf',o);for(let i=0;i<n;i++){const e=$('i','',c);e.style.cssText=`left:${Math.random()*100}%;background:${['#ff4757','#ffd34d','#2fcf6d','#4aa8ff','#fff'][i%5]};--dx:${(Math.random()-.5)*160}px;animation-duration:${2+Math.random()*2.2}s;animation-delay:${-Math.random()*2}s`;}}
   nm(p){return this.pl[p].n;}
   blob(txt,cls){const d=$('div',cls);d.textContent=txt;return d;}
-  dice(p,n=1){const v=this;v.noDice();const q=v.P[p];if(!q)return;v.dd=[];for(let i=0;i<n;i++){const d=$('div','die sp1 '+(n>1?'d'+(i+1):''),q.d);v.dd.push(d);}let k=0;const f=()=>v.dd.forEach((d,i)=>{d.textContent=1+(k*3+i*5)%10;});f();v.di=setInterval(()=>{k++;f();},75);}
+  dice(p,n=1){const v=this;v.noDice();const q=v.P[p];if(!q)return;v.dd=[];for(let i=0;i<n;i++){const d=$('div','die sp1 '+(n>1?'d'+(i+1):''),q.d);v.dd.push(d);}let k=0;const f=()=>v.dd.forEach((d,i)=>{d.textContent=1+(k*3+i*5)%10;});f();v.di=setInterval(()=>{if(v.paused)return;k++;f();},75);}
   noDice(){clearInterval(this.di);(this.dd||[]).forEach(d=>d.remove());this.dd=null;}
   cnt(p,n){const q=this.P[p];if(n==null){q.c?.remove();q.c=null;return;}if(!q.c)q.c=$('div','cnt',q.d);q.c.textContent=n;}
   async play(ev,S){const f=this['e_'+ev.t];if(f)await f.call(this,ev,S);}
