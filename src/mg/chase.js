@@ -12,7 +12,7 @@ export const granny=c=>{
   let P=0,lane=1,x=LX[1],z=0,vz=0,boost=0,stun=0,rush=0,run=0,G=GAP0,gl=2,gx=LX[2],gh=0,think=0,done=0,tc=0,best=0,sx=0,sy=0,sw=0,shown=0,v=0;
   const jump=()=>{if(z<=0&&!done){vz=1050;z=.1;sfx('hop');}};const go=d=>{const n=cl(lane+d,0,3);if(n!==lane){lane=n;sfx('card');}};
   return{state:()=>({P,G,lane,z,gl,R,x,done,boost,LX}),
-  dn(a,b){sx=a;sy=b;sw=0;},mv(a,b){const dx=a-sx,dy=b-sy;if(Math.abs(dx)>85&&Math.abs(dx)>Math.abs(dy)){go(Math.sign(dx));sx=a;sy=b;sw=1;}else if(dy<-85&&!sw){jump();sx=a;sy=b;sw=1;}},up(a,b,dx,dy,ms){if(!sw&&Math.hypot(dx,dy)<50&&ms<450)jump();sw=0;},
+  dn(a,b){sx=a;sy=b;sw=0;},mv(a,b){const dx=a-sx,dy=b-sy;if(sw)return;if(Math.abs(dx)>46&&Math.abs(dx)>Math.abs(dy)){go(Math.sign(dx));sw=1;}else if(dy<-85){jump();sw=1;}},up(a,b,dx,dy,ms){if(!sw&&Math.hypot(dx,dy)<50&&ms<450)jump();sw=0;},
   tick(dt,t){if(!c.me)return;run+=dt;
     G=GAP0+VG*Math.min(t,TF+.6);think-=dt;
     if(!done){boost*=Math.exp(-dt*.95);if(boost<2)boost=0;stun=Math.max(0,stun-dt);rush=Math.max(0,rush-dt);v=(568+Math.min(rush>0?470:400,boost+(rush>0?240:0)))*(stun>0?1-.62*Math.min(1,stun/.95):1);P+=v*dt;x+=(LX[lane]-x)*Math.min(1,dt*17);if(z>0){z+=vz*dt;vz-=3100*dt;if(z<=0){z=0;}}

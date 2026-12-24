@@ -66,7 +66,7 @@ export function choices(S,p,t){const q=S.pl[p],can=c=>q.orn>=c,key=q.items.inclu
   switch(t){
     case 'k':if(can(8))put('pay',{c:8});put('face');break;
     case 'train':{const to=B.TRAINS.find(x=>x!==q.pos);put('ride',{to,d:D(to)});put('send',{d:D(q.pos)});break;}
-    case 'sleigh':{const n=B.back(S.star,5);if(can(10)&&n!==q.pos&&D(n)!=null&&D(n)<=9&&!B.closed.includes(NODES[n].path))put('star',{c:10,to:n,d:D(n)});put('free',{g:4});break;}
+    case 'sleigh':{const n=B.back(S.star,2),now=D(q.pos)??99;if(can(10)&&n!==q.pos&&D(n)!=null&&D(n)<=3&&now-D(n)>=3&&!B.closed.includes(NODES[n].path))put('star',{c:10,to:n,d:D(n)});put('free',{g:4});break;}
     case 'slope':put('go',{d:D(B.SLOPE_END)});put('stay',{d:D(q.pos)});break;
     case 'lake':put('dash',{g:12});put('safe',{c:3});break;
     case 'globe':for(const x of rank(S,others(S,p)))if(S.pl[x].pos!==q.pos)put('swap',{o:x,d:D(S.pl[x].pos)});put('stay',{d:D(q.pos)});break;
