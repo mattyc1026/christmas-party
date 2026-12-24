@@ -13,7 +13,7 @@ export class Run{
     c.group=c.solo?c.mg.sides[1]:c.order;const cs=c.def.ctl;c.stick=!!c.me&&(c.def.arena?!(c.isSolo&&cs?.solo===0):!!cs?.stick);c.btns=c.stick&&(c.isSolo?cs?.solo:cs?.btn)||null;c.finals={};c.botGoal={};
     c.g=c.cv.getContext('2d');c.resize();
     c.U=[c.net.on('m/'+c.mg.n,v=>{if(v)for(const p in v)if(!c.mine(p)||!c.L[p])c.R[p]=v[p];}),c.net.onAdd('e/'+c.mg.n,v=>{if(v.end){c.end=true;return;}if(c.G)c.G.ev?.(v);else c.evs.push(v);})];
-    c.G=(!c.me&&!c.def.arena&&c.type!=='solo')?race(c):c.def.make(c);c.evs.forEach(v=>c.G.ev?.(v));
+    c.G=(!c.me&&!c.def.arena&&!c.def.tv&&c.type!=='solo')?race(c):c.def.make(c);c.evs.forEach(v=>c.G.ev?.(v));
     const pt=e=>[(e.clientX-c.ox)/c.k,(e.clientY-c.oy)/c.k];let pid=null;
     let bid=null;const stk=e=>{let dx=(e.clientX-c.jx)/c.jr,dy=(e.clientY-c.jy)/c.jr;const l=hyp(dx,dy);if(l>1){dx/=l;dy/=l;}c.joy=l<.12?[0,0]:[dx,dy];if(l>1.7){c.jx=e.clientX-dx*c.jr*1.7;c.jy=e.clientY-dy*c.jr*1.7;}};
     c.hd={pointerdown:e=>{e.preventDefault();if(c.t<0||c.done||!c.me)return;if(c.stick){if(c.btns&&hyp(e.clientX-c.bx,e.clientY-c.by)<c.br*1.45){bid=e.pointerId;c.bh=true;c.G.btn?.(1);}else if(pid==null){pid=e.pointerId;c.held=true;c.jx=e.clientX;c.jy=c.jz?Math.max(c.jz,e.clientY):e.clientY;c.joy=[0,0];}return;}pid=e.pointerId;const[x,y]=pt(e);c.px=c.sx=x;c.py=c.sy=y;c.st0=performance.now();c.held=true;c.G.dn?.(x,y);},
@@ -75,7 +75,7 @@ export class Arena{
           const k=1-Math.exp(-dt*12),tx=e.rx+e.vx*.06,ty=e.ry+e.vy*.06;e.x+=(tx-e.x)*k;e.y+=(ty-e.y)*k;if(r.d&&e.live){e.live=false;e.dt=t;A.fx(e);}e.s=r.s||0;e.cy=r.c;}
         A.anim(e,dt);continue;}
       if(!e.live)continue;let dx=0,dy=0;if(e.st>0)e.st-=dt;else if(e.id===c.me){if(c.held&&c.joy){dx=c.joy[0];dy=c.joy[1];}}
-      else{e.bt=(e.bt||0)-dt;if(e.bt<=0){e.bt=[.26,.1,.06][e.lv-1]+Math.random()*.12;const v=o.think?o.think(e,A,t):[0,0];const l=hyp(v[0],v[1])||1;const m=Math.min(1,l);e.dx=v[0]/l*m;e.dy=v[1]/l*m;}dx=e.dx;dy=e.dy;}
+      else if(e.id!==c.me){e.bt=(e.bt||0)-dt;if(e.bt<=0){e.bt=[.26,.1,.06][e.lv-1]+Math.random()*.12;const v=o.think?o.think(e,A,t):[0,0];const l=hyp(v[0],v[1])||1;const m=Math.min(1,l);e.dx=v[0]/l*m;e.dy=v[1]/l*m;}dx=e.dx;dy=e.dy;}if(o.drive&&e.st<=0)[dx,dy]=o.drive(e,dx,dy,dt);
       const sp=(o.speed?o.speed(e):o.spd)*(e.id!==c.me&&e.lv===1?.84:1);const k=1-Math.exp(-dt*o.acc);e.vx+=(dx*sp-e.vx)*k;e.vy+=(dy*sp-e.vy)*k;e.x+=e.vx*dt;e.y+=e.vy*dt;(o.bound||A.box)(e,A);o.each?.(e,A,dt,t);A.anim(e,dt);
       c.pub(e.id,{x:Math.round(e.x),y:Math.round(e.y),s:Math.round(e.s*10)/10,...(e.live?{}:{d:1}),...(e.cy!=null?{c:e.cy}:{})});}
     if(c.host()&&!A.ending){const L=A.live().filter(e=>e.id!==c.solo);if((c.def.last&&L.length<=1&&c.order.length>1)||(c.solo&&o.kill&&!L.length)){A.ending=1;setTimeout(()=>c.emit({end:1}),900);}}}

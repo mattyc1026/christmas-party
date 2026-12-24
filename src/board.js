@@ -4,7 +4,7 @@ export const BOARDS=[['north','North Pole Village'],['candy','Gingerbread Valley
 export const SCALE=1.42;
 const DEF={
  // tiers: each step is [where it starts (z), how high it lifts]. Paths ramp up it, the ground breaks into a cliff.
- north:{closed:['shop','lane'],steps:[[6.3,2.1],[-6.4,3]],track:9.55,tree:[2.3,-2.1],
+ north:{closed:['shop','lane'],steps:[[4.2,2.1],[-6.4,3]],track:9.55,tree:[2.3,-2.1],
   paths:{
    main:[[0,14.2],[6.5,14.8],[12.5,13.6],[16.6,9.8],[17,4.5],[15.2,-0.5],[12.4,-5.2],[8.2,-9.6],[2.5,-11.9],[-3.5,-13.4],[-10,-14],[-15.4,-11.6],[-17.6,-6.5],[-16.4,-1.2],[-15.2,4],[-16.8,9],[-12.6,13.2],[-6.4,14.6]],
    tree:[[15.2,-0.5],[11.2,-0.6],[8,1],[5,3.6],[0.4,4.9],[-4.4,4],[-8,1.4],[-11.6,0.2],[-16.4,-1.2]],
@@ -19,7 +19,7 @@ const DEF={
   // the large version adds a ridge trail across the middle
   big:{paths:{ridge:[[8.2,-9.6],[4.6,-7.6],[0,-7.4],[-3.2,-9.4],[-7.6,-10.4]]},
    spec:[['train',15.4,11.8],['train',-15.2,3.4],['thief',15.9,1.6],['k',13.6,-3.6],['sleigh',5.4,-10.8],['slope',-6.4,-13.9],['slope',-15.4,-11.6],['mini',-17,-3.4],['k',-13.2,12.8],['wheel',-5.2,14.6],['globe',5,3.6],['tree',0.4,4.9],['mini',-6,3],['k',19.6,-6.6],['k',9,-15.6],['lake',10.6,7.4],['thief',-15.7,6.6],['wheel',12.4,-15.6],['mini',2,-7.4],['shop',12.6,-5.4],['shop',-14,12.6],['sleigh',-17.6,-7.4],['k',-1.4,-7.9],['k',10.5,14.2]]}},
- candy:{closed:['shop','lane'],river:2.6,steps:[[10.6,1.9],[-5.6,2.9]],
+ candy:{closed:['shop','lane'],river:2.6,steps:[[8.9,1.9],[-4.2,2.9]],
   paths:{
    main:[[-12,14.2],[-4,14.9],[4,14.3],[11.5,14],[17.2,11.4],[16.9,7.6],[12.2,6.2],[6,6.8],[0,6.9],[-6,5.7],[-9.2,2.2],[-6.4,-1.3],[0,-1.9],[6.4,-1.5],[12.6,-1.9],[17.2,-4.6],[17.6,-9.6],[13,-12.9],[6,-12.4],[-1,-13],[-8,-13.3],[-14.2,-11.8],[-17.6,-7],[-17.2,-1],[-17.8,5],[-17,10.8]],
    river:[[7.2,6.7],[6.9,4.2],[7,1.2],[7.4,-1.5]],
@@ -28,7 +28,7 @@ const DEF={
    lane:[[-17.3,0.4],[-13.9,2.8],[-13.2,6.6],[-13,10.4],[-12,14.2]]},
   spec:[['caramel',1.6,14.6],['mini',17,7.6],['k',0,6.9],['spin',-9.2,2.2],['river',6.9,4.2],['thief',16.4,-3.8],['wheel',17.4,-10.2],['k',9.6,-12.5],['caramel',-3.6,-13],['mini',-14.2,-11.8],['cannon',-17.5,-5.2],['k',8.6,-7.2],['k',-17.4,8.2],['globe',12.4,13.8],['house',-3.2,6.4],['house',2.8,-1.8],['house',-11.2,-12.6]],
   big:{paths:{hill:[[-14.2,-11.8],[-12.6,-8.2],[-13,-4.2],[-17.2,-1]]},spec:[['caramel',13.6,6.2],['river',7,1.2],['spin',12.6,-12.9],['cannon',4.6,6.8],['k',-13,-5.6],['mini',-1.6,-1.9],['thief',-8.4,14.6],['wheel',-17.7,3.8],['globe',-10.6,-12.7],['house',17.4,-7.2],['shop',4.6,-12.6]]}},
- ice:{closed:['lane'],steps:[[9.7,2.2],[-8.8,2.6]],plate:[.4,-2.6,6.6,6.4,4.6],season:['floe','arch'],
+ ice:{closed:['lane'],steps:[[9.1,2.2],[-8.8,2.6]],plate:[.4,-2.6,6.6,6.4,4.6],season:['floe','arch'],
   paths:{
    main:[[11,13.8],[4,14.7],[-3.5,13.6],[-9.5,14.9],[-15.5,12.6],[-18,7.4],[-15.4,1.8],[-17.6,-4],[-17.2,-9.6],[-12,-12.8],[-5.5,-11.8],[0.8,-13.6],[7.5,-12.6],[13.8,-13.8],[18.4,-10.2],[16.4,-4.6],[18.6,0.8],[17.4,7],[15.6,11.4]],
    tree:[[-15.4,1.8],[-11,3.4],[-7,6.2],[-1.5,7.8],[4.6,7.2],[8.8,3.4],[8.8,-1.8],[7,-6.2],[7.5,-12.6]],
@@ -59,7 +59,7 @@ const DEF={
   spec:[['war',9.6,15],['con',16.6,11],['k',17.9,6.4],['war',4,6.7],['con',-9.6,6.6],['mini',-3,6.6],['con',-17.9,6.2],['thief',-15.8,12],['war',12,-12.2],['con',15.8,-8.6],['wheel',3.6,-12.6],['war',-5.6,-4.7],['con',3,-5.2],['k',-12.4,-12],['globe',-15.6,-9],['con',-12,-6],['shop',15,-6.1],['shop',-14.8,4.6]],
   big:{spec:[['k',5.6,-12.8],['con',-3.6,-12.6],['mini',10.6,-5.6],['k',-4.6,15],['con',4.4,15],['thief',7.6,7.2],['war',-16.9,9.9],['wheel',12.6,13.9]]}},
  // a giant tree. The track rings the foot of it and the trail winds up tier by tier to the star
- xmas:{closed:[],make(big){const R=big?[17.4,14.5,11.6,8.7,5.9]:[13.8,10.8,7.8,4.9],y=k=>3.4+4.9*k,m=[],P=Math.PI,row=[];const ring=R[0]+5;
+ xmas:{closed:[],make(big){const R=big?[17.4,14.5,11.6,8.7,5.9]:[13.8,10.8,7.8,4.9],y=k=>3.4+5.9*k,m=[],P=Math.PI,row=[];const ring=R[0]+5;
     for(const a of big?[96,80,64,48,33]:[98,80,62,44,30])m.push([Math.cos(a*P/180)*ring,Math.sin(a*P/180)*ring,0]);
     R.forEach((q,k)=>{const d=k%2?1:-1,n=6;for(let i=0;i<=n;i++){const a=(d<0?31+i*118/n:149-i*118/n)*P/180;m.push([Math.cos(a)*q,Math.sin(a)*q,y(k)]);}});m.push([0,2.6,y(R.length-1)+3.4]);return{R,y,ring,paths:{main:m}};}},
 };
@@ -118,7 +118,7 @@ function make(key){
   if(id==='realm'){for(const n of N)n.rl=n.z/f<1.4?'i':'f';B.EDGE=1.4*f;}
   if(id==='xmas'){B.TOP=ids.main.at(-1);N[B.TOP].t='king';const L=ids.main;for(const q of L){const n=N[q];n.row=n.y<.4?-1:D.R.findIndex((_,k)=>Math.abs(n.y-D.y(k))<.7);if(n.row<0&&n.y>=.4)n.row=-2;}B.STARS=[B.TOP];}
   // the picture: 47 px per unit, seen from 52 degrees up, cropped to fit the trail
-  const S=47,el=52*Math.PI/180,sy=Math.sin(el)*S,cy=Math.cos(el)*S;const X=N.map(n=>n.x*S),Y=N.map(n=>n.z*sy-n.y*cy);const mx=id==='work'?235:id==='xmas'?300:195,mt=id==='xmas'?470:id==='work'?330:310,mb=id==='xmas'?230:id==='work'?230:175;
+  const S=47,el=52*Math.PI/180,sy=Math.sin(el)*S,cy=Math.cos(el)*S;const X=N.map(n=>n.x*S),Y=N.map(n=>n.z*sy-n.y*cy);const mx=id==='work'?235:id==='xmas'?300:195,mt=id==='xmas'?500:id==='work'?300:id==='realm'?430:310,mb=id==='xmas'?230:id==='work'?230:175;
   const x0=Math.min(...X)-mx,x1=Math.max(...X)+mx,y0=Math.min(...Y)-mt,y1=Math.max(...Y)+mb;const hw=Math.max(-x0,x1);const ev=q=>Math.round(q/20)*20;B.IMG={w:ev(id==='work'?x1-x0:hw*2),h:ev(y1-y0),S,cx:Math.round(id==='work'?-x0:ev(hw*2)/2),cy:Math.round(-y0),el};
   B.proj=(x,z,y=0)=>[B.IMG.cx+x*S,B.IMG.cy+z*sy-y*cy];
   for(const n of N){const p=B.proj(n.x,n.z,n.y+.32);n.px=p[0];n.py=p[1];}
