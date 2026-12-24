@@ -64,7 +64,7 @@ export const MGS=[
  d('chase','Krampus Chase','Krampus hunts. Everyone else runs','solo','snow',22,{arena:1,soloAs:'krampus',soloWin:(s,o,n)=>s>=Math.ceil(n*.6)}),
  d('alley','Snowball Alley','One rolls giant snowballs, the rest dodge','solo','slope',26,{arena:1,ctl:{solo:0},soloWin:(s,o,n)=>s>=Math.ceil(n*.6)}),
  d('light','Midnight Snack','Grab cookies in the dark. Stay out of the light','solo','ice',28,{arena:1,soloWin:(s,o,n)=>o.reduce((a,b)=>a+Math.max(0,b),0)<Math.min(35,22+n*3)}),
- d('cannon','Snow Cannon','One aims and fires the cannon, the rest dodge','solo','snow',26,{arena:1,ctl:{solo:'Fire'},soloWin:(s,o,n)=>s>=Math.ceil(n*.6)}),
+ d('cannon','Snow Cannon','One aims and fires the cannon, the rest dodge','solo','snow',26,{arena:1,ctl:{solo:0},mine:'Tap anywhere on the snow to fire at that spot',soloWin:(s,o,n)=>s>=Math.ceil(n*.6)}),
  d('hide','Hide in the Gifts','Hide in a box. One player hunts for you','solo','shop',19,{soloWin:(s,o,n)=>s>=Math.ceil(n*.5)}),
  d('tug','Tug of Toys','Tap as fast as you can','solo','snow',15,{pay:1,soloWin:(s,o,n)=>s*n*.92>o.reduce((a,b)=>a+Math.max(0,b),0)}),
  d('breaker','Ice Breaker','One smashes the ice, the rest keep moving','solo','ice',22,{arena:1,ctl:{solo:0},soloWin:(s,o,n)=>s>=Math.ceil(n*.6)}),
