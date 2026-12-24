@@ -9,6 +9,7 @@ Image.open(B+'big.png').save(A+'big.webp',quality=86,alpha_quality=90,method=6)
 Image.open(B+'yeti.png').save(A+'yeti.webp',quality=88,alpha_quality=92,method=6)
 Image.open(B+'tiles.png').save(A+'tiles.webp',quality=88,alpha_quality=92,method=6)
 Image.open(B+'rulers.png').save(A+'rulers.webp',quality=86,alpha_quality=92,method=6)
+Image.open(B+'train.png').save(A+'train.webp',quality=72,alpha_quality=90,method=6)
 # two sizes of every board, and a small picture for the lobby
 for k in ['north','candy','ice','work','realm','xmas']:
   for z in ['','L']:Image.open(B+k+z+'.png').convert('RGB').save(A+f'm_{k}{z}.webp',quality=76,method=6)

@@ -116,9 +116,9 @@ function make(key){
   if(id==='candy'){B.RIVER=ids.river;B.RIVER_OUT=near(17.1*f,9.6*f,ids.main);B.RIVER_Z=D.river*f;B.RIVER_Y=land(0,B.RIVER_Z,.5);B.HOUSES=ty('house');}
   if(id==='ice'){B.TOP=ty('king')[0];B.FLOE=[...ids.floe,...ids.arch];B.FLOE_OUT=near(4*f,14.7*f,ids.main);}
   if(id==='realm'){for(const n of N)n.rl=n.z/f<1.4?'i':'f';B.EDGE=1.4*f;}
-  if(id==='xmas'){B.TOP=ids.main.at(-1);N[B.TOP].t='king';const L=ids.main;for(const q of L){const n=N[q];n.row=n.y<.4?-1:D.R.findIndex((_,k)=>Math.abs(n.y-D.y(k))<.7);if(n.row<0&&n.y>=.4)n.row=-2;}B.STARS=[B.TOP];}
+  if(id==='xmas'){B.TOP=ids.main.at(-1);B.RAIL=D.ring+2.9;B.WALL=-15.5;N[B.TOP].t='king';const L=ids.main;for(const q of L){const n=N[q];n.row=n.y<.4?-1:D.R.findIndex((_,k)=>Math.abs(n.y-D.y(k))<.7);if(n.row<0&&n.y>=.4)n.row=-2;}B.STARS=[B.TOP];}
   // the picture: 47 px per unit, seen from 52 degrees up, cropped to fit the trail
-  const S=47,el=52*Math.PI/180,sy=Math.sin(el)*S,cy=Math.cos(el)*S;const X=N.map(n=>n.x*S),Y=N.map(n=>n.z*sy-n.y*cy);const mx=id==='work'?235:id==='xmas'?300:195,mt=id==='xmas'?500:id==='work'?300:id==='realm'?430:310,mb=id==='xmas'?230:id==='work'?230:175;
+  const S=47,el=52*Math.PI/180,sy=Math.sin(el)*S,cy=Math.cos(el)*S;const X=N.map(n=>n.x*S),Y=N.map(n=>n.z*sy-n.y*cy);const mx=id==='work'?235:id==='xmas'?440:195,mt=id==='xmas'?500:id==='work'?300:id==='realm'?430:310,mb=id==='xmas'?300:id==='work'?230:175;
   const x0=Math.min(...X)-mx,x1=Math.max(...X)+mx,y0=Math.min(...Y)-mt,y1=Math.max(...Y)+mb;const hw=Math.max(-x0,x1);const ev=q=>Math.round(q/20)*20;B.IMG={w:ev(id==='work'?x1-x0:hw*2),h:ev(y1-y0),S,cx:Math.round(id==='work'?-x0:ev(hw*2)/2),cy:Math.round(-y0),el};
   B.proj=(x,z,y=0)=>[B.IMG.cx+x*S,B.IMG.cy+z*sy-y*cy];
   for(const n of N){const p=B.proj(n.x,n.z,n.y+.32);n.px=p[0];n.py=p[1];}
