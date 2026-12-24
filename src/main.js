@@ -143,6 +143,8 @@ class Room{
 }
 // opened from the QR code on a phone: offer the home screen icon first
 const UA=navigator.userAgent,IOS=/iPhone|iPod|iPad/.test(UA)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),DROID=/Android/.test(UA),APP=navigator.standalone||matchMedia('(display-mode: standalone)').matches;
+// what the top edge of an iPhone home screen app needs (see #cap in the styles)
+if(IOS&&APP){const R=document.documentElement,p=document.createElement('div');p.style.cssText='position:fixed;left:0;top:0;width:0;height:env(safe-area-inset-top);visibility:hidden';document.body.append(p);const f=()=>{const n=p.offsetHeight;R.classList.add('iosapp');R.classList.toggle('push',n>0);R.dataset.push=n?Math.round(Math.max(44,n+132-Math.max(96,innerHeight*.13))):0;};f();addEventListener('resize',f,true);}
 const adding=Q.has('add')&&!APP&&(IOS||DROID);let ask=null;
 if(Q.has('add')){Q.delete('add');history.replaceState(null,'',location.pathname+(Q.size?'?'+Q:''));}
 const glyph=(d,x='')=>`<svg class="gl" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">${d}${x}</svg>`;

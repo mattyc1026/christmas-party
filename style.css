@@ -133,3 +133,10 @@ label{display:block;font-size:15px;margin:0 0 6px;opacity:.9}
 .bds.six{gap:7px}.lob .bd span{min-height:34px;font-size:13px}
 
 #skip{position:absolute;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:22;background:rgba(255,255,255,.18);box-shadow:none;font-size:20px;padding:11px 24px;border-radius:40px;border:2px solid rgba(255,255,255,.5)}.tv #skip{font-size:26px}.cpk{margin:2px 0 4px}
+/* iPhone and iPad home screen app: a solid strip along the top edge keeps iOS from blurring what is under it. Icons added before this
+   still run under the clock (push), so there everything also starts below the blur */
+#cap{display:none;position:fixed;left:0;top:0;width:100%;height:12px;background:#1b1f55;z-index:999}
+.iosapp #cap{display:block}.iosapp #app{--st:12px}
+.iosapp.push #cap{height:env(safe-area-inset-top)}.iosapp.push #app{--st:calc(env(safe-area-inset-top) + 44px)}
+.iosapp #over>.ov{padding-top:calc(20px + var(--st))}
+.iosapp.push #banner{margin-top:56px}
