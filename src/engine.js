@@ -13,13 +13,14 @@ export function dist(from,to,key=false){if(from===to)return 0;const q=[[from,0]]
 export function ahead(from,k){const o=new Set();let f=[from];for(let i=0;i<k;i++){const g=[];for(const n of f)for(const m of NODES[n].next)if(!gateAt(n,m)&&!o.has(m)&&m!==from){o.add(m);g.push(m);}f=g;}return[...o];}
 // everything but walking is stretched by PACE so there is time to take it in
 export const PACE=1.28;
-export const DUR={intro:2900,order:4300,round:1700,turn:1600,roll:2100,orn:900,buy:2400,starmove:3000,gift:3100,item:1300,trap:1400,trapHit:2000,gate:1300,k:5700,train:6200,sleigh:3600,slope:3400,lake:3200,swap:2900,thief:3300,wheel:5800,tree:2900,mgcard:7600,mgres:5800,warp:2300,none:900,
-  river:3400,cannon:3500,spin:3500,caramel:2300,slide:3000,bliz:3600,yeti:4400,aurora:3500,bonus:9750,place:6000,end:600};
+export const DUR={intro:2900,order:4300,round:1700,turn:1600,roll:2100,orn:900,buy:2400,starmove:3000,gift:3100,item:1300,trap:1400,trapHit:2000,gate:1300,k:5700,train:6200,sleigh:3600,slope:3400,lake:3200,swap:2900,thief:3300,wheel:5800,tree:2900,mgcard:7600,mgres:5800,warp:2300,none:900,say:1900,freeze:2500,yetistar:3400,
+  river:3400,cannon:3500,spin:3500,caramel:2900,slide:3000,bliz:3600,yeti:4400,aurora:3500,bonus:9750,place:6000,end:600};
+export const HALF=10,price=q=>q.deal?HALF:COST;
 export const dur=evs=>evs.reduce((a,e)=>a+(e.t==='move'?e.path.length*340+80:(DUR[e.t]||0)*PACE+(e.t==='place'&&e.k===1?2600:0)),0);
 
 export function newGame(players,turns,rng,board='north'){
-  setBoard(board);const S={b:board,turns,round:1,order:[],cur:0,phase:'order',pl:{},star:0,traps:[],left:0,opts:null,mg:null,mgn:0,bag:{},after:null,skip:0};
-  for(const p of players)S.pl[p.id]={id:p.id,n:p.n,ch:p.ch,cpu:!!p.cpu,lv:p.lv||2,orn:10,st:0,items:[],pos:START,steps:0,mg:0,gifts:0,kr:0};
+  setBoard(board);const S={b:board,turns,round:1,order:[],cur:0,phase:'order',pl:{},star:0,traps:[],left:0,opts:null,mg:null,mgn:0,bag:{},after:null,skip:0,pot:B.TREE?8:0,ek:null};
+  for(const p of players)S.pl[p.id]={id:p.id,n:p.n,ch:p.ch,cpu:!!p.cpu,lv:p.lv||2,orn:10,st:0,items:[],pos:START,steps:0,mg:0,gifts:0,kr:0,slow:0,deal:0};
   S.order=shuffle(rng,players.map(p=>p.id));
   S.star=pick(rng,STARS.filter(n=>dist(START,n,false)<99&&n!==START&&dist(START,n)>5&&dist(START,n)<(B.big?30:99)));
   return S;}
@@ -39,7 +40,7 @@ function walk(S,ev,r){const p=S.order[S.cur],q=S.pl[p];let path=[];const flush=(
     q.pos=to;q.steps++;S.left--;path.push(to);
     const ti=S.traps.findIndex(t=>t.n===to&&t.k==='icetrap'&&t.by!==p);
     if(ti>=0){const t=S.traps.splice(ti,1)[0];flush();S.left=0;ev.push({t:'trapHit',p,n:to,k:'icetrap',by:t.by});S.phase='end';return;}
-    if(to===S.star){if(q.orn>=COST){flush();S.phase='star';return;}}
+    if(to===S.star){if(q.orn>=price(q)){flush();S.phase='star';return;}}
   }flush();land(S,ev,r);}
 function gift(S,ev,r,p){const q=S.pl[p];q.gifts++;const box=pick(r,['gift_red','gift_green','gift_blue','gift_gold','gift_purple','bag','bag']);const x=r();
   if(x<.02){q.st++;ev.push({t:'gift',p,box,k:'star'});return;}
@@ -50,26 +51,66 @@ function land(S,ev,r){const p=S.order[S.cur],q=S.pl[p],n=NODES[q.pos];S.phase='e
   if(ti>=0){const t=S.traps.splice(ti,1)[0];const d=-add(S,p,-10);if(S.pl[t.by])add(S,t.by,d);ev.push({t:'trapHit',p,n:q.pos,k:'coaltrap',by:t.by,d});}
   switch(n.t){
     case 'g':ev.push({t:'orn',p,d:add(S,p,3)});if(r()<(B.closed.includes(n.path)?1:.27))gift(S,ev,r,p);break;
-    case 'r':ev.push({t:'orn',p,d:add(S,p,-3)});break;
-    case 'k':krampus(S,ev,r,p);break;
+    case 'r':{const d=add(S,p,-3),e={t:'orn',p,d};if(B.TREE){S.pot=Math.min(40,(S.pot||0)-d);e.pot=S.pot;}ev.push(e);break;}
+    case 'k':case 'train':case 'sleigh':case 'slope':case 'lake':case 'globe':case 'river':case 'cannon':case 'spin':case 'caramel':case 'slide':case 'bliz':case 'yeti':case 'aurora':{
+      const o=choices(S,p,n.t);S.ek=n.t;if(o.length===1){resolve(S,ev,r,p,o[0]);break;}S.phase='ev';S.opts=o;break;}
     case 'mini':S.phase='mini';ev.push({t:'none',p,x:'mini'});break;
-    case 'train':{const to=B.TRAINS.find(x=>x!==q.pos),from=q.pos;const hit=others(S,p).filter(o=>B.CROSS.includes(S.pl[o].pos)).map(o=>{const a=S.pl[o].pos,b=B.back(a,3);S.pl[o].pos=b;return[o,add(S,o,-10),a,b];});q.pos=to;ev.push({t:'train',p,from,to,hit});break;}
-    case 'sleigh':{const c=NODES.filter(m=>m.id!==q.pos&&m.t==='g'&&!B.closed.includes(m.path)&&m.id!==S.star).map(m=>m.id);const to=pick(r,c);q.pos=to;const d=add(S,p,4);ev.push({t:'sleigh',p,to,d});break;}
-    case 'slope':{const who=S.order.filter(o=>B.SLOPE.includes(S.pl[o].pos)).map(o=>{const from=S.pl[o].pos;S.pl[o].pos=B.SLOPE_END;return[o,add(S,o,-4),from];});ev.push({t:'slope',p,who,to:B.SLOPE_END});break;}
-    case 'lake':{const who=S.order.filter(o=>B.LAKE.includes(S.pl[o].pos)).map(o=>{S.pl[o].pos=B.LAKE_OUT;return[o,add(S,o,-4)];});ev.push({t:'lake',p,who,to:B.LAKE_OUT});break;}
-    case 'river':{const who=S.order.filter(o=>B.RIVER.includes(S.pl[o].pos)).map(o=>{S.pl[o].pos=B.RIVER_OUT;return[o,add(S,o,-4)];});ev.push({t:'river',p,who,to:B.RIVER_OUT});break;}
-    case 'cannon':{const from=q.pos,to=B.fwd(from,8+Math.floor(r()*7));q.pos=to;ev.push({t:'cannon',p,from,to});break;}
-    case 'spin':{const from=S.order.map(o=>S.pl[o].pos),k=S.order.length;const m=S.order.map((o,i)=>{const a=from[i],b=from[(i+1)%k];S.pl[o].pos=b;return[o,a,b];});ev.push({t:'spin',p,m});break;}
-    case 'caramel':q.slow=1;ev.push({t:'caramel',p});break;
-    case 'slide':{const from=q.pos,to=B.SLIDE[from];q.pos=to;ev.push({t:'slide',p,from,to});break;}
-    case 'bliz':{const m=others(S,p).map(o=>{const a=S.pl[o].pos,b=B.back(a,3);S.pl[o].pos=b;return[o,a,b];});ev.push({t:'bliz',p,m});break;}
-    case 'yeti':{const l=S.order.slice().sort((x,y)=>S.pl[y].st-S.pl[x].st||S.pl[y].orn-S.pl[x].orn)[0];const d=add(S,l,-8);const g=l===p?0:add(S,p,-d);ev.push({t:'yeti',p,o:l,d,g});break;}
-    case 'aurora':{const l=S.order.slice().sort((x,y)=>S.pl[x].st-S.pl[y].st||S.pl[x].orn-S.pl[y].orn)[0];const m={[p]:add(S,p,5)};m[l]=(m[l]||0)+add(S,l,10);ev.push({t:'aurora',p,o:l,m});break;}
-    case 'globe':{const o=pick(r,others(S,p));const a=q.pos;q.pos=S.pl[o].pos;S.pl[o].pos=a;ev.push({t:'swap',p,o,a:q.pos,b:a});break;}
-    case 'tree':{const m={};for(const o of S.order)m[o]=add(S,o,o===p?8:2);ev.push({t:'tree',p,m});break;}
+    case 'tree':{const v=S.pot||8;add(S,p,v);S.pot=5;ev.push({t:'tree',p,m:{[p]:v},pot:5});break;}
     case 'wheel':{const w=wpick(r,WHEEL),i=WHEEL.indexOf(w);const e={t:'wheel',p,i,x:w[0]};if(w[1]==='orn')e.d=add(S,p,w[2]);if(w[1]==='all'){e.m={};for(const o of S.order)e.m[o]=add(S,o,w[2]);}if(w[1]==='star')q.st++;if(w[1]==='item'){const k=rItem(r);if(giveItem(S,p,k))e.k=k;else e.d=add(S,p,8);}ev.push(e);break;}
     case 'thief':{const c=others(S,p).filter(o=>S.pl[o].orn>0||S.pl[o].st>0);if(!c.length){ev.push({t:'orn',p,d:add(S,p,5)});break;}S.phase='steal';S.opts=c;break;}
   }}
+// Event spaces: what the player may choose, then what the choice does.
+// c = price, g = gain, o = the player it hits, d = steps to the star from where it leaves you
+const rank=(S,l)=>l.slice().sort((x,y)=>S.pl[y].st-S.pl[x].st||S.pl[y].orn-S.pl[x].orn);
+export function choices(S,p,t){const q=S.pl[p],can=c=>q.orn>=c,key=q.items.includes('key');const D=n=>{const d=dist(n,S.star,key);return d<99?d:null;};const top=rank(S,others(S,p))[0],o=[];const put=(k,x={})=>o.push({k,...x});
+  switch(t){
+    case 'k':if(can(8))put('pay',{c:8});put('face');break;
+    case 'train':{const to=B.TRAINS.find(x=>x!==q.pos);put('ride',{to,d:D(to)});put('send',{d:D(q.pos)});break;}
+    case 'sleigh':{const n=B.back(S.star,5);if(can(10)&&n!==q.pos&&D(n)!=null&&D(n)<=9&&!B.closed.includes(NODES[n].path))put('star',{c:10,to:n,d:D(n)});put('free',{g:4});break;}
+    case 'slope':put('go',{d:D(B.SLOPE_END)});put('stay',{d:D(q.pos)});break;
+    case 'lake':put('dash',{g:12});put('safe',{c:3});break;
+    case 'globe':for(const x of rank(S,others(S,p)))if(S.pl[x].pos!==q.pos)put('swap',{o:x,d:D(S.pl[x].pos)});put('stay',{d:D(q.pos)});break;
+    case 'river':put('ride',{d:D(B.RIVER_OUT)});put('drink',{g:6});break;
+    case 'cannon':for(const n of[5,10,15]){const to=B.fwd(q.pos,n);put('fire',{n,to,d:D(to)});}break;
+    case 'spin':{const i=S.order.indexOf(p),k=S.order.length;const a=S.order[(i+1)%k],b=S.order[(i+k-1)%k];put('next',{o:a,d:D(S.pl[a].pos)});if(b!==a)put('prev',{o:b,d:D(S.pl[b].pos)});put('stay',{d:D(q.pos)});break;}
+    case 'caramel':if(can(5))put('free',{c:5});if(can(8)&&!S.pl[top].slow)put('fling',{c:8,o:top});put('stuck');break;
+    case 'slide':{const to=B.SLIDE[q.pos];put('go',{to,d:D(to)});put('stay',{d:D(q.pos)});break;}
+    case 'bliz':put('blow');if(!S.pl[top].slow)put('freeze',{o:top});break;
+    case 'yeti':if(rank(S,S.order)[0]===p)put('lose',{c:Math.min(8,q.orn)});else put('rob',{o:top,g:Math.min(8,S.pl[top].orn)});if(can(5))put('star',{c:5});break;
+    case 'aurora':put('orn',{g:8});if(q.items.length<MAXI)put('item');if(!q.deal)put('deal');break;
+  }return o;}
+function resolve(S,ev,r,p,x){const q=S.pl[p],t=S.ek,from=q.pos;S.phase='end';S.opts=null;S.ek=null;S.left=0;const say=(k,d=0)=>ev.push({t:'say',p,k,d});
+  // dropped next to a star you can afford: buy it
+  const arrive=()=>{if(q.pos!==from&&q.pos===S.star&&q.orn>=price(q))S.phase='star';};
+  const sweep=(L,out,d)=>others(S,p).filter(o=>L.includes(S.pl[o].pos)).map(o=>{const f=S.pl[o].pos;S.pl[o].pos=out;return[o,add(S,o,d),f];});
+  const sum=w=>w.reduce((a,x)=>a-x[1],0);
+  switch(t+'.'+x.k){
+    case 'k.pay':say('bribe',add(S,p,-8));break;
+    case 'k.face':krampus(S,ev,r,p);break;
+    case 'train.ride':case 'train.send':{const to=B.TRAINS.find(n=>n!==from),hit=others(S,p).filter(o=>B.CROSS.includes(S.pl[o].pos)).map(o=>{const a=S.pl[o].pos,b=B.back(a,3);S.pl[o].pos=b;return[o,add(S,o,-10),a,b];});const g=hit.reduce((a,h)=>a-h[1],0);add(S,p,g);const e={t:'train',p,from,to,hit,g};if(x.k==='send')e.stay=1;else q.pos=to;ev.push(e);break;}
+    case 'sleigh.star':q.pos=x.to;ev.push({t:'sleigh',p,to:x.to,d:add(S,p,-10)});break;
+    case 'sleigh.free':{const c=NODES.filter(m=>m.id!==from&&m.t==='g'&&!B.closed.includes(m.path)&&m.id!==S.star).map(m=>m.id);const to=pick(r,c);q.pos=to;ev.push({t:'sleigh',p,to,d:add(S,p,4)});break;}
+    case 'slope.go':{const w=sweep(B.SLOPE,B.SLOPE_END,-6),g=sum(w);q.pos=B.SLOPE_END;add(S,p,g);ev.push({t:'slope',p,who:[[p,0,from],...w],to:B.SLOPE_END,g});break;}
+    case 'slope.stay':say('sneak');break;
+    case 'lake.safe':say('crawl',add(S,p,-3));break;
+    case 'lake.dash':if(r()<.5){say('dash',add(S,p,12));break;}{const w=[[p,add(S,p,-6)],...sweep(B.LAKE,B.LAKE_OUT,-6)];q.pos=B.LAKE_OUT;q.slow='i';ev.push({t:'lake',p,who:w,to:B.LAKE_OUT,ice:1});break;}
+    case 'globe.swap':{const o=S.pl[x.o];q.pos=o.pos;o.pos=from;ev.push({t:'swap',p,o:x.o,a:q.pos,b:from});break;}
+    case 'river.ride':{const w=sweep(B.RIVER,B.RIVER_OUT,-5),g=sum(w);q.pos=B.RIVER_OUT;add(S,p,g);ev.push({t:'river',p,who:[[p,0],...w],to:B.RIVER_OUT,g});break;}
+    case 'river.drink':say('drink',add(S,p,6));break;
+    case 'cannon.fire':q.pos=x.to;ev.push({t:'cannon',p,from,to:x.to});break;
+    case 'spin.next':case 'spin.prev':{const L=S.order.map(o=>S.pl[o].pos),k=S.order.length,j=x.k==='next'?1:k-1;ev.push({t:'spin',p,m:S.order.map((o,i)=>{const b=L[(i+j)%k];S.pl[o].pos=b;return[o,L[i],b];})});break;}
+    case 'caramel.free':say('free',add(S,p,-5));break;
+    case 'caramel.fling':add(S,p,-8);S.pl[x.o].slow='c';ev.push({t:'caramel',p:x.o,by:p,c:8});break;
+    case 'caramel.stuck':q.slow='c';ev.push({t:'caramel',p});break;
+    case 'slide.go':{const hit=others(S,p).filter(o=>S.pl[o].pos===x.to).map(o=>[o,add(S,o,-5)]),g=sum(hit);q.pos=x.to;add(S,p,g);ev.push({t:'slide',p,from,to:x.to,hit,g});break;}
+    case 'bliz.blow':ev.push({t:'bliz',p,m:others(S,p).map(o=>{const a=S.pl[o].pos,b=B.back(a,4);S.pl[o].pos=b;return[o,a,b];})});break;
+    case 'bliz.freeze':S.pl[x.o].slow='i';ev.push({t:'freeze',p,o:x.o});break;
+    case 'yeti.lose':ev.push({t:'yeti',p,o:p,d:add(S,p,-8),g:0});break;
+    case 'yeti.rob':{const d=add(S,x.o,-8);add(S,p,-d);ev.push({t:'yeti',p,o:x.o,d,g:-d});break;}
+    case 'yeti.star':ev.push({t:'yetistar',p,d:add(S,p,-5)});newStar(S,ev,r);break;
+    case 'aurora.orn':case 'aurora.item':case 'aurora.deal':{const l=rank(S,S.order).at(-1),m={};if(x.k==='orn')m[p]=add(S,p,8);m[l]=(m[l]||0)+add(S,l,5);ev.push({t:'aurora',p,o:l,m});if(x.k==='item'){const k=rItem(r);giveItem(S,p,k);ev.push({t:'gift',p,box:'gift_blue',k});}if(x.k==='deal'){q.deal=1;say('deal');}break;}
+    default:ev.push({t:'none',p});
+  }arrive();}
 function krampus(S,ev,r,p){const q=S.pl[p];q.kr++;const o=wpick(r,[['lose',30],['half',13],['share',15],['start',12],['star',q.st>0?9:0],['items',q.items.length?14:0],['all',9],['nice',9]])[0];const e={t:'k',p,o,m:{}};
   if(o==='lose')e.m[p]=add(S,p,-10);
   if(o==='half')e.m[p]=add(S,p,-Math.floor(q.orn/2));
@@ -107,17 +148,18 @@ export function step(S,a,r){setBoard(S.b);const ev=[];const p=S.order[S.cur],q=S
         if(a.k==='coaltrap'||a.k==='icetrap'){if(!ahead(q.pos,6).includes(a.n)||S.traps.some(t=>t.n===a.n)||a.n===S.star)return null;q.items.splice(i,1);S.traps.push({n:a.n,k:a.k,by:p});ev.push({t:'trap',p,n:a.n,k:a.k});S.used=1;return ev;}
         q.items.splice(i,1);S.used=1;
         if(a.k==='dice'){S.dbl=1;ev.push({t:'item',p,k:'dice'});return ev;}
-        if(a.k==='warp'){ev.push({t:'warp',p,from:q.pos,to:S.star});q.pos=S.star;S.used=0;S.left=0;if(q.orn>=COST)S.phase='star';else S.phase='end';return ev;}
+        if(a.k==='warp'){ev.push({t:'warp',p,from:q.pos,to:S.star});q.pos=S.star;S.used=0;S.left=0;if(q.orn>=price(q))S.phase='star';else S.phase='end';return ev;}
         return null;}
       if(a.a!=='roll')return null;
-      {const sl=q.slow;q.slow=0;const d=[1+Math.floor(r()*(sl?3:10))];if(S.dbl)d.push(1+Math.floor(r()*10));S.left=d.reduce((x,y)=>x+y);S.dbl=0;S.used=0;ev.push({t:'roll',p,d});walk(S,ev,r);return ev;}
+      {const sl=q.slow;q.slow=0;S.ek=null;const d=[1+Math.floor(r()*(sl?3:10))];if(S.dbl)d.push(1+Math.floor(r()*10));S.left=d.reduce((x,y)=>x+y);S.dbl=0;S.used=0;ev.push({t:'roll',p,d});walk(S,ev,r);return ev;}
     case 'junction':if(a.a!=='dir'||!S.opts.includes(a.to))return null;S.go=a.to;S.opts=null;walk(S,ev,r);return ev;
     case 'star':if(a.a!=='buy')return null;
-      if(a.y){add(S,p,-COST);q.st++;ev.push({t:'buy',p});newStar(S,ev,r);}else ev.push({t:'none',p});
+      if(a.y){const c=price(q);add(S,p,-c);q.deal=0;q.st++;ev.push({t:'buy',p,c});newStar(S,ev,r);}else ev.push({t:'none',p});
       if(S.left>0)walk(S,ev,r);else if(a.w)S.phase='end';else land(S,ev,r);return ev;
     case 'steal':{if(a.a!=='steal')return null;if(!S.opts.includes(a.o))return null;const o=S.pl[a.o];S.opts=null;S.phase='end';
       if(a.w==='star'){if(q.orn<30||o.st<1){S.phase='steal';S.opts=others(S,p).filter(x=>S.pl[x].orn>0||S.pl[x].st>0);return null;}add(S,p,-30);o.st--;q.st++;ev.push({t:'thief',p,o:a.o,w:'star'});}
       else{const v=Math.min(o.orn,5+Math.floor(r()*8));add(S,a.o,-v);add(S,p,v);ev.push({t:'thief',p,o:a.o,w:'orn',v});}return ev;}
+    case 'ev':{if(a.a!=='ev'||!S.opts[a.i])return null;resolve(S,ev,r,p,S.opts[a.i]);return ev;}
     case 'mini':startMg(S,ev,r,'turn');return ev;
     case 'end':nextTurn(S,ev,r);return ev;
     case 'mg':{if(a.a!=='mgdone')return null;const def=MGS.find(m=>m.id===S.mg.id),{win,pay}=rankMg(S.mg,def,a.sc||{},S.order);const m={};for(const x of S.order)m[x]=add(S,x,pay[x]);for(const w of win)S.pl[w].mg++;
@@ -128,17 +170,21 @@ export function step(S,a,r){setBoard(S.b);const ev=[];const p=S.order[S.cur],q=S
     case 'final':{for(const[k,n,d]of BONUS){const mx=Math.max(...S.order.map(x=>S.pl[x][k]));if(mx<1)continue;const w=S.order.filter(x=>S.pl[x][k]===mx);for(const x of w)S.pl[x].st++;ev.push({t:'bonus',k,n,d,w,v:mx});}
       endNow(S);S.ended=0;ev.push(...placing(S));return ev;}
   }return null;}
-export const needs=S=>({turn:1,junction:1,star:1,steal:1}[S.phase]?S.order[S.cur]:null);
+export const needs=S=>({turn:1,junction:1,star:1,steal:1,ev:1}[S.phase]?S.order[S.cur]:null);
 export const AUTO={order:'go',mini:'go',end:'go',final:'go'};
 // computer choices. lv 1 easy, 2 medium, 3 hard. Dice are always fair.
 const value=(from,n)=>{let v=0,c=n;for(let i=0;i<6;i++){const t=NODES[c].t;v+=t==='g'?1:t==='r'?-1.2:t==='k'?-2.5:t==='tree'||t==='thief'?1.5:0;c=NODES[c].next[0];}return v;};
 export function cpu(S,r){setBoard(S.b);const p=S.order[S.cur],q=S.pl[p],lv=q.cpu?q.lv||2:2,odds=[.35,.7,1][lv-1];
-  if(S.phase==='turn'){if(!S.used&&q.items.length){if(q.items.includes('warp')&&q.orn>=COST&&(lv>1||r()<.4))return{a:'item',k:'warp'};if(q.items.includes('dice')&&r()<odds)return{a:'item',k:'dice'};
+  if(S.phase==='turn'){if(!S.used&&q.items.length){if(q.items.includes('warp')&&q.orn>=price(q)&&(lv>1||r()<.4))return{a:'item',k:'warp'};if(q.items.includes('dice')&&r()<odds)return{a:'item',k:'dice'};
       for(const k of['coaltrap','icetrap'])if(q.items.includes(k)&&r()<odds*.9){const c=ahead(q.pos,6).filter(n=>n!==S.star&&!S.traps.some(t=>t.n===n));if(!c.length)continue;let n=pick(r,c);if(lv===3){const hits=n=>others(S,p).filter(o=>{const d=dist(S.pl[o].pos,n);return d>0&&d<=10;}).length;n=c.slice().sort((x,y)=>hits(y)-hits(x))[0];}return{a:'item',k,n};}}return{a:'roll'};}
   if(S.phase==='junction'){const key=q.items.includes('key');const d=S.opts.map(n=>[dist(n,S.star,key),n]).sort((x,y)=>x[0]-y[0]);if(lv===1)return{a:'dir',to:pick(r,S.opts)};
     if(lv===3){if(q.orn>=12)return{a:'dir',to:d[0][1]};return{a:'dir',to:S.opts.slice().sort((x,y)=>value(q.pos,y)-value(q.pos,x))[0]};}
     return{a:'dir',to:r()<(q.orn>=14?.92:.6)?d[0][1]:pick(r,S.opts)};}
   if(S.phase==='star')return{a:'buy',y:true};
+  if(S.phase==='ev'){if(lv===1)return{a:'ev',i:Math.floor(r()*S.opts.length)};const key=q.items.includes('key'),now=dist(q.pos,S.star,key),rich=q.orn>=price(q)-4;const near=others(S,p).filter(o=>S.pl[o].orn>=COST&&dist(S.pl[o].pos,S.star)<9).length,cnt=L=>others(S,p).filter(o=>(L||[]).includes(S.pl[o].pos)).length;
+    const f=x=>{let v=(x.g||0)-(x.c||0);if(x.d!=null&&x.k!=='stay'&&x.k!=='send')v+=Math.max(-14,Math.min(20,now-x.d))*(rich?.8:.3)+(x.d===0&&rich?12:0);const k=S.ek+'.'+x.k;
+      return v+({'k.face':-7-q.orn*.12-q.st*2,'lake.dash':-9,'caramel.stuck':rich&&now<4?-1:-5,'caramel.fling':near?7:4,'bliz.blow':2+near*5,'bliz.freeze':4+near*3,'yeti.star':near&&now>9?14:0,'aurora.item':7,'aurora.deal':now<25?8.5:5,'slope.go':cnt(B.SLOPE)*6,'river.ride':cnt(B.RIVER)*5,'train.ride':cnt(B.CROSS)*10,'train.send':cnt(B.CROSS)*10}[k]||0);};
+    let L=S.opts.map((x,i)=>[f(x)+r()*(lv===3?.5:9),i]).sort((a,b)=>b[0]-a[0]);return{a:'ev',i:L[0][1]};}
   if(S.phase==='steal'){const s=S.opts.filter(o=>S.pl[o].st>0);const c=S.opts.filter(o=>S.pl[o].orn>0);if(lv===1)return{a:'steal',o:pick(r,c.length?c:S.opts),w:'orn'};if(q.orn>=30&&s.length)return{a:'steal',o:s.sort((x,y)=>S.pl[y].st-S.pl[x].st)[0],w:'star'};return c.length?{a:'steal',o:c.sort((x,y)=>S.pl[y].orn-S.pl[x].orn)[0],w:'orn'}:{a:'steal',o:S.opts[0],w:'orn'};}
 }
 // 3rd, then 2nd, then the winner
