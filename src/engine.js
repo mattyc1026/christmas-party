@@ -13,7 +13,7 @@ export function dist(from,to,key=false){if(from===to)return 0;const q=[[from,0]]
 export function ahead(from,k){const o=new Set();let f=[from];for(let i=0;i<k;i++){const g=[];for(const n of f)for(const m of NODES[n].next)if(canGo(n,m)&&!o.has(m)&&m!==from){o.add(m);g.push(m);}f=g;}return[...o];}
 // everything but walking is stretched by PACE so there is time to take it in
 export const PACE=1.28;
-export const DUR={intro:2900,order:4300,round:1700,turn:1600,roll:2100,orn:900,buy:2400,starmove:3000,gift:3100,item:1300,trap:1400,trapHit:2000,gate:1300,k:5700,train:6200,sleigh:3600,slope:3400,lake:3200,swap:2900,thief:3300,wheel:5800,tree:2900,mgcard:7600,mgres:5800,warp:2300,none:900,say:1900,freeze:2500,yetistar:3400,shop:1900,link:2500,flip:2800,season:4300,clash:6400,pledge:2300,burn:1700,geyser:3000,house:4200,houses:2600,shake:5600,zap:2600,hook:2600,
+export const DUR={intro:2900,order:4300,round:1700,turn:1600,roll:2100,orn:900,buy:2400,starmove:3000,gift:3100,item:1300,trap:1400,trapHit:2000,gate:1300,k:5700,train:6200,sleigh:3600,slope:3400,lake:3200,swap:2900,thief:3300,wheel:5800,tree:2900,mgcard:7600,mgres:5800,warp:2300,none:900,say:1900,freeze:2500,yetistar:3400,shop:1900,link:2500,flip:2800,season:4300,clash:6400,pledge:2300,burn:1700,geyser:3000,house:4200,houses:2600,shake:4400,zap:2600,hook:2600,
   river:3400,cannon:3500,spin:3500,caramel:2900,slide:3000,bliz:3600,yeti:4400,aurora:3500,bonus:9750,place:6000,end:600};
 // ---- what makes each board its own game
 export const useBoard=S=>{setBoard(S.b);setShut(S.thaw?B.season:null);};
