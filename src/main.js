@@ -4,7 +4,7 @@ import {B,NODES,IMG,gateAt,setBoard,boardKey,BOARDS} from './board.js';
 import {DEF} from './mg/index.js';import {Run} from './mg/core.js';
 import {View,H,avatar,ico,esc} from './view.js';
 import {CHARS} from './names.js';import {COLOR,CNAME,TEAM,load,core,domChar} from './gfx.js';
-import {sfx,unlock,setMute,isMuted,music} from './audio.js';
+import {sfx,unlock,setMute,isMuted,music,setMusic,noMusic} from './audio.js';
 const $=id=>document.getElementById(id),Q=new URLSearchParams(location.search);
 const store={get(k){try{return localStorage.getItem(k);}catch{return null;}},set(k,v){try{localStorage.setItem(k,v);}catch{}}};
 const ss={get(k){try{return sessionStorage.getItem(k);}catch{return null;}},set(k,v){try{v==null?sessionStorage.removeItem(k):sessionStorage.setItem(k,v);}catch{}}};
@@ -15,6 +15,8 @@ net.init();core();load('big','a/big.webp');
 {const s=$('snow');for(let i=0;i<20;i++){const f=document.createElement('i');const z=3+Math.random()*6;f.style.cssText=`left:${Math.random()*100}%;width:${z}px;height:${z}px;--dx:${(Math.random()-.5)*120}px;animation-duration:${8+Math.random()*9}s;animation-delay:${-Math.random()*16}s`;s.append(f);}}
 const spk=on=>`<svg viewBox="0 0 24 24" fill="#fff"><path d="M3 9v6h4l6 5V4L7 9z"/>${on?'<path d="M16 8a5 5 0 010 8M18.5 5a9 9 0 010 14" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round"/>':'<path d="M16 9l6 6m0-6l-6 6" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>'}</svg>`;
 const mb=$('mute');mb.innerHTML=spk(!isMuted());mb.onclick=()=>{setMute(!isMuted());unlock();mb.innerHTML=spk(!isMuted());};
+const note=on=>`<svg viewBox="0 0 24 24" fill="#fff"><path d="M9 4.5l11-2.3v13.3a3.2 2.7 0 11-2.4-2.6V7.3L11.4 8.6v9a3.2 2.7 0 11-2.4-2.6z"/>${on?'':'<path d="M3 3l18 18" stroke="#1a1145" stroke-width="5" stroke-linecap="round"/><path d="M3 3l18 18" stroke="#ff6b6b" stroke-width="2.6" stroke-linecap="round"/>'}</svg>`;
+const mu=$('music');mu.innerHTML=note(!noMusic());mu.onclick=()=>{setMusic(noMusic());unlock();mu.innerHTML=note(!noMusic());};const showMu=v=>{mu.hidden=!v;document.documentElement.classList.toggle('mu',v);};
 document.addEventListener('pointerdown',unlock,{passive:true});document.addEventListener('touchend',unlock,{passive:true});
 document.addEventListener('gesturestart',e=>e.preventDefault());document.addEventListener('dblclick',e=>e.preventDefault());
 document.addEventListener('contextmenu',e=>e.preventDefault());
@@ -24,7 +26,7 @@ let wl;const wake=async()=>{try{if(!document.hidden&&G)wl=await navigator.wakeLo
 
 let G=null; // current room
 const home=$('home');
-function screenHome(){G?.leave();G=null;document.body.className='';$('hud').hidden=$('board').hidden=$('mg').hidden=pb.hidden=true;$('pz').hidden=true;$('over').innerHTML=$('prompt').innerHTML='';home.hidden=false;home.innerHTML='';music(false);
+function screenHome(){G?.leave();G=null;document.body.className='';$('hud').hidden=$('board').hidden=$('mg').hidden=pb.hidden=true;$('pz').hidden=true;$('over').innerHTML=$('prompt').innerHTML='';home.hidden=false;home.innerHTML='';music(false);showMu(false);
   home.append(H('<img class="logo" src="a/logo.webp" alt="Christmas Party">'));const b=H('','btns');b.append(btn('Create Game','',()=>form('create')),btn('Join Game','g',()=>form('join')),btn('TV Screen','b',()=>form('tv')));home.append(b);
   const r=ss.get('cp_room');if(r){const x=btn('Rejoin '+r,'y',()=>enter(r,ss.get('cp_tv')==='1'));b.prepend(x);}}
 function form(k){home.innerHTML='';home.append(H('<img class="logo" style="width:min(46vw,28vh,240px)" src="a/logo.webp" alt="">'));const p=H('','panel');p.style.marginTop='14px';let nm,cd;const field=(l,o)=>{const d=H(`<label>${l}</label>`),i=document.createElement('input');Object.assign(i,o);i.setAttribute('aria-label',l);i.autocomplete='off';d.append(i);p.append(d);return i;};
@@ -74,7 +76,7 @@ class Room{
   isBoss(){return !!this.me&&this.boss()===this.me;}
   // starts games: the host, or the next player in line while the host is away
   leader(){const h=this.boss();if(h&&this.on[h])return h;const a=Object.keys(this.ps).filter(p=>!this.ps[p].cpu).sort((a,b)=>this.ps[a].j-this.ps[b].j);return a.find(p=>this.on[p])||a[0];}
-  audio(){const r=this;music(!!(r.tv||(!r.hasTv&&r.leader()===r.me))&&!!r.S&&!r.run&&!r.paused);}
+  audio(){const r=this,dv=!!(r.tv||(!r.hasTv&&r.leader()===r.me));showMu(dv&&!!r.S);music(dv&&!!r.S&&!r.run&&!r.paused);}
   // lobby
   lobby(){const r=this;if(r.S||r.gone||!r.gotP)return;$('hud').hidden=$('board').hidden=$('mg').hidden=true;home.hidden=false;const L=r.leader()===r.me&&r.me,ps=Object.keys(r.ps).sort((a,b)=>r.ps[a].j-r.ps[b].j);const w=H('','lob');
     w.append(H(`<span>${r.tv?'Join on your phone at <b style="font:inherit;letter-spacing:0;margin:0;font-size:22px">mattyc1026.github.io/christmas-party</b>':'Room code'}</span><b>${r.c}</b>`,'code'));

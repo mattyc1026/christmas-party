@@ -26,7 +26,7 @@ export const granny=c=>{
       else{const s=cl(Math.floor(99*(1-(gap-86)/GAP0)),0,99);if(s!==shown){shown=s;c.sc=s;c.pub(c.me,{s});}}
     }else{P+=520*dt;x+=(LX[lane]-x)*Math.min(1,dt*17);if(z>0){z+=vz*dt;vz-=3100*dt;if(z<0)z=0;}}},
   // computer players: skill decides if and when they catch her
-  bot(p,s,t){const l=c.lv(p);if(s.T==null){const ok=Math.random()<[.3,.68,.93][l-1];s.T=ok?[23,20,16.5][l-1]+Math.random()*[3.5,5.5,5][l-1]:99;s.m=ok?99:55+Math.random()*40;s.n=0;}if(t<s.n)return;s.n=t+.35;const q=t>=s.T?Math.round(100+(TF-s.T)*10):Math.floor(Math.min(s.m,s.m*t/Math.min(s.T,TF)));if(q!==s.s){s.s=q;c.pub(p,{s:q});}},
+  bot(p,s,t){const l=c.lv(p);if(s.T==null){const ok=Math.random()<[.3,.68,.86][l-1];s.T=ok?[23,20,17.5][l-1]+Math.random()*[3.5,5.5,5.2][l-1]:99;s.m=ok?99:55+Math.random()*40;s.n=0;}if(t<s.n)return;s.n=t+.35;const q=t>=s.T?Math.round(100+(TF-s.T)*10):Math.floor(Math.min(s.m,s.m*t/Math.min(s.T,TF)));if(q!==s.s){s.s=q;c.pub(p,{s:q});}},
   final(p){return c.scoreOf(p);},
   draw(g,t){const Y=q=>PY+(q-P),T0=-c.oy/c.k,B0=Math.max(1000,(c.H-c.oy)/c.k),H0=B0-T0,wr=(k,n,gap)=>T0+((k*gap-P-T0)%(n*gap)+n*gap)%(n*gap)-gap;g.save();
     g.fillStyle='#c3cce6';g.fillRect(-c.ox/c.k-2,T0,c.W/c.k+4,H0);c.rr(105,T0,790,H0,0,'#cdd9f3');c.rr(120,T0,760,H0,0,'#e6eefd');const nd=Math.ceil(H0/160)+2,ns=Math.ceil(H0/190)+2;g.fillStyle='#b4c5ea';for(let i=1;i<4;i++)for(let k=0;k<nd;k++){const y=wr(k,nd,160);g.fillRect(120+i*190-5,y,10,84);}
