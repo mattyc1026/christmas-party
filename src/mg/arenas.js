@@ -1,7 +1,7 @@
 import {Arena,cl,rngOf} from './core.js';import {sfx} from '../audio.js';import {TEAM} from '../gfx.js';
 const PI=Math.PI,hyp=Math.hypot;const GIFTS=['gift_red','gift_green','gift_blue','gift_gold','gift_purple'];
 export const A={};
-const wrap=(c,ar,x={})=>({A:ar,...ar.input(),tick(dt,t){ar.tick(dt,t);x.tick?.(dt,t);},draw(g,t){x.under?.(g,t);ar.draw(g,t);x.top?.(g,t);},ev:x.ev,final:x.final,...(x.more||{}),bot:x.bot||(()=>{})});
+const wrap=(c,ar,x={})=>({A:ar,...ar.input(),tick(dt,t){ar.tick(dt,t);x.tick?.(dt,t);},draw(g,t){x.under?.(g,t);ar.draw(g,t);x.top?.(g,t);if(c.held&&c.joy)ar.joy(g);},ev:x.ev,final:x.final,...(x.more||{}),bot:x.bot||(()=>{})});
 const away=(e,q,w=1)=>{const d=hyp(e.x-q.x,e.y-q.y)||1;return[(e.x-q.x)/d*w,(e.y-q.y)/d*w];};
 const wander=(e,t)=>[Math.cos(e.ph+t*.7*e.sk)*.8,Math.sin(e.ph*2+t*.9*e.sk)*.8];
 const aliveS=(ar,c)=>p=>{const e=ar.E[p];return e?(e.live?Math.min(c.dur,c.t):e.s):0;};
