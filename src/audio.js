@@ -1,9 +1,19 @@
 // tiny synth: bells, pops and public domain carols. Game sounds and music each have their own mute
 let ac,out,mus,muted=false,nomus=false;try{muted=localStorage.getItem('cp_mute')==='1';const m=localStorage.getItem('cp_nomusic');nomus=m==null?muted:m==='1';}catch{}
 export const isMuted=()=>muted;export const noMusic=()=>nomus;
-export function setMusic(v){nomus=!v;try{localStorage.setItem('cp_nomusic',v?'0':'1');}catch{}if(mus)mus.gain.value=v?.128:0;}
-export function setMute(v){muted=v;try{localStorage.setItem('cp_mute',v?'1':'0');}catch{}if(out)out.gain.value=v?0:.8;}
-export function unlock(){if(!ac){const A=window.AudioContext||window.webkitAudioContext;if(!A)return;ac=new A();out=ac.createGain();out.gain.value=muted?0:.8;out.connect(ac.destination);mus=ac.createGain();mus.gain.value=nomus?0:.128;mus.connect(ac.destination);}if(ac.state!=='running')ac.resume?.();}
+export function setMusic(v){nomus=!v;try{localStorage.setItem('cp_nomusic',v?'0':'1');}catch{}if(mus)mus.gain.value=v?.128:0;media();}
+export function setMute(v){muted=v;try{localStorage.setItem('cp_mute',v?'1':'0');}catch{}if(out)out.gain.value=v?0:.8;media();}
+// iPhones mute a page's synth sounds when the phone is on silent unless the page says it is playing media.
+// Older ones only listen to a media element, so those get a silent loop. With everything muted, other apps keep the speaker
+let hush=null,since=0;
+const quiet=()=>{const b=new Uint8Array(44+8000),d=new DataView(b.buffer),w=(o,t)=>[...t].forEach((c,k)=>b[o+k]=c.charCodeAt(0));w(0,'RIFF');d.setUint32(4,8036,true);w(8,'WAVEfmt ');d.setUint32(16,16,true);d.setUint16(20,1,true);d.setUint16(22,1,true);d.setUint32(24,8000,true);d.setUint32(28,8000,true);d.setUint16(32,1,true);d.setUint16(34,8,true);w(36,'data');d.setUint32(40,8000,true);b.fill(128,44);const a=new Audio(URL.createObjectURL(new Blob([b],{type:'audio/wav'})));a.loop=true;a.setAttribute('playsinline','');return a;};
+function media(){const want=!(muted&&nomus),s=navigator.audioSession;try{if(s){const t=want?'playback':'ambient';if(s.type!==t)s.type=t;return;}
+  if(!/iPhone|iPod|iPad/.test(navigator.userAgent)&&!(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1))return;if(!want||document.hidden)hush?.pause();else{hush||=quiet();if(hush.paused)hush.play().catch(()=>{});}}catch{}}
+function open(){const A=window.AudioContext||window.webkitAudioContext;if(!A)return;ac=new A();out=ac.createGain();out.gain.value=muted?0:.8;out.connect(ac.destination);mus=ac.createGain();mus.gain.value=nomus?0:.128;mus.connect(ac.destination);nt=0;since=0;}
+// runs on every tap or key. A phone call, a lock screen or another app can stop the sound, and now and then it won't restart, so then it starts fresh
+export function unlock(){media();if(!ac||ac.state==='closed')open();if(!ac)return;if(ac.state==='running'){since=0;return;}const n=performance.now();if(!since)since=n;else if(n-since>1500){const o=ac;open();o.close?.().catch(()=>{});}ac.resume?.()?.catch?.(()=>{});}
+// coming back to the game
+const back=()=>{media();if(ac&&!document.hidden&&ac.state!=='running')ac.resume?.()?.catch?.(()=>{});};document.addEventListener('visibilitychange',back);addEventListener('pageshow',back);
 function tone(f,t,d,type='sine',v=.3,to=null,dst=out){if(!ac)return;const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(to)o.frequency.exponentialRampToValueAtTime(to,t+d);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.008);g.gain.exponentialRampToValueAtTime(.0008,t+d);o.connect(g).connect(dst);o.start(t);o.stop(t+d+.03);}
 let nb;function noise(t,d,v,f=2000,q=1){if(!ac)return;if(!nb){nb=ac.createBuffer(1,ac.sampleRate,ac.sampleRate);const a=nb.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1;}const s=ac.createBufferSource(),g=ac.createGain(),b=ac.createBiquadFilter();s.buffer=nb;b.type='bandpass';b.frequency.value=f;b.Q.value=q;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0008,t+d);s.connect(b).connect(g).connect(out);s.start(t,Math.random()*.5,d+.05);}
 export const bell=(f,v=.25,dst)=>{if(!ac)return;const t=ac.currentTime;tone(f,t,.9,'sine',v,null,dst);tone(f*2.76,t,.4,'sine',v*.3,null,dst);tone(f*5.4,t,.15,'sine',v*.15,null,dst);};

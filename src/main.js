@@ -17,7 +17,7 @@ const spk=on=>`<svg viewBox="0 0 24 24" fill="#fff"><path d="M3 9v6h4l6 5V4L7 9z
 const mb=$('mute');mb.innerHTML=spk(!isMuted());mb.onclick=()=>{setMute(!isMuted());unlock();mb.innerHTML=spk(!isMuted());};
 const note=on=>`<svg viewBox="0 0 24 24" fill="#fff"><path d="M9 4.5l11-2.3v13.3a3.2 2.7 0 11-2.4-2.6V7.3L11.4 8.6v9a3.2 2.7 0 11-2.4-2.6z"/>${on?'':'<path d="M3 3l18 18" stroke="#1a1145" stroke-width="5" stroke-linecap="round"/><path d="M3 3l18 18" stroke="#ff6b6b" stroke-width="2.6" stroke-linecap="round"/>'}</svg>`;
 const mu=$('music');mu.innerHTML=note(!noMusic());mu.onclick=()=>{setMusic(noMusic());unlock();mu.innerHTML=note(!noMusic());};const showMu=v=>{mu.hidden=!v;document.documentElement.classList.toggle('mu',v);};
-document.addEventListener('pointerdown',unlock,{passive:true});document.addEventListener('touchend',unlock,{passive:true});
+for(const k of['pointerdown','touchend','click','keydown'])document.addEventListener(k,unlock,{passive:true,capture:true});
 document.addEventListener('gesturestart',e=>e.preventDefault());document.addEventListener('dblclick',e=>e.preventDefault());
 document.addEventListener('contextmenu',e=>e.preventDefault());
 const LV=['Easy','Medium','Hard'];const pb=$('pause');pb.innerHTML='<svg viewBox="0 0 24 24" fill="#fff"><rect x="5" y="4" width="5" height="16" rx="1.5"/><rect x="14" y="4" width="5" height="16" rx="1.5"/></svg>';pb.onclick=()=>{unlock();sfx('tap');G?.pause();};
