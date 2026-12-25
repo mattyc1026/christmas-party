@@ -144,3 +144,4 @@ label{display:block;font-size:15px;margin:0 0 6px;opacity:.9}
 .beside{display:none;position:absolute;left:-84px;top:-62px;width:168px;height:124px;border-radius:50%;border:9px solid #fff;box-shadow:0 0 30px 10px #ffe36b,inset 0 0 22px 6px #ffe36b;z-index:2}
 .bg .sk{font:400 12px/17px 'Lilita One';padding:0 6px;border-radius:9px;background:#8a4b1c;color:#fff}.tv .bg .sk{font-size:18px;line-height:23px}
 .jack{position:absolute;left:-75px;top:-318px;overflow:visible}.jack .sp,.jack .hd{transform-origin:60px 200px;transform:scaleY(.05);opacity:0}.jack .hd{transform:translateY(150px) scale(.3)}.jack.go .sp,.jack.go .hd{opacity:1;transform:none;transition:transform .32s cubic-bezier(.2,2.4,.5,1)}
+.jump{transition:opacity .15s}.jump.no{opacity:.35;filter:grayscale(1)}

@@ -24,7 +24,7 @@ export class View{
       for(const q of T){const a=B.carAt(t,q.o),x=Math.cos(a)*R,z=Math.sin(a)*R,o=v.fade(z);q.d.style.opacity=q.s.style.opacity=o;if(!o)continue;const p=proj(x,z,.15),ry=(((PI/2-a)%(2*PI))+2*PI)%(2*PI),i=Math.round(ry/(2*PI)*N),h=t=>Math.atan2(Math.sin(t)*.788,-Math.cos(t)),st=i/N*2*PI;let e=h(ry)-h(st);if(e>PI)e-=2*PI;if(e<-PI)e+=2*PI;const j=(i+(q.k?0:N/2))%N;if(j!==q.i){q.i=j;q.d.style.backgroundPosition=`${-(j%12)*W}px ${-(q.k*4+(j/12|0))*H0}px`;}
         q.d.style.transform=`translate3d(${p[0]}px,${p[1]}px,0) rotate(${e}rad) scale(1.25) translate(-82px,-114px)`;q.s.style.transform=`translate3d(${p[0]}px,${p[1]+4}px,0) rotate(${h(ry)}rad)`;}
       // the players on board, and the space the next jumper is passing
-      for(const p in v.P){if(!v.on(p))continue;const s=v.rider(p);v.put(p,s[0],s[1]);v.dim(p,s[2]);}
+      for(const p in v.P){if(!v.on(p))continue;const s=v.rider(p);v.put(p,s[0],s[1]);v.dim(p,s[2]);if(p===v.me())document.querySelector('.jump')?.classList.toggle('no',!s[2]);}
       const s=v.cs||v.S,p=s&&s.phase==='turn'?s.order[s.cur]:null,n=p&&p===v.cur&&v.on(p)?B.hop(B.carAt(t,v.seat(p))):null;if(n!==v.bs){v.bs=n;v.rg0.style.display=n==null?'none':'block';if(n!=null)v.rg0.style.transform=`translate(${NODES[n].px}px,${NODES[n].py}px)`;}
       if(v.follow&&v.on(v.follow))v.kick();};v.rf=requestAnimationFrame(f);}
   now(){return performance.now();}
