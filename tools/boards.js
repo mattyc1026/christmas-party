@@ -12,7 +12,7 @@ const SY=.788,SH=.6157; // how depth and height land on the picture
 export const isDyn=n=>B.id==='xmas'||n.t==='con'||(B.LINKS||[]).some(l=>l.a===n.id||l.b===n.id)||B.season.includes(n.path);
 export function base(key,th,seed){setBoard(key);reseed(seed);const land=(x,z,w=.5)=>B.land?B.land(x,z,w):0;const S=new THREE.Scene(),F=B.f,TX=B.big?52:78,yTop=land(0,-40);
   const zTop=(-IMG.cy/47+yTop*SH)/SY,zBot=(IMG.h-IMG.cy)/47/SY,W=IMG.w/47+9,H=zBot-zTop+9,ZC=(zBot+zTop)/2+.5;
-  const edges=[];NODES.forEach(n=>n.next.forEach(q=>{if(n.id!==B.TOP||B.id!=='xmas')edges.push([n,N(q)]);}));
+  const edges=[];NODES.forEach(n=>n.next.forEach(q=>{if(B.id!=='xmas'||n.id!==B.TOP&&n.id!==B.START)edges.push([n,N(q)]);}));
   const flats=[],low=(x,z)=>flats.some(f=>f(x,z)),dips=[];const taken=[];
   const nearP=(x,z)=>{let b=99,y=0;for(const[a,c]of edges){const vx=c.x-a.x,vz=c.z-a.z,t=Math.max(0,Math.min(1,((x-a.x)*vx+(z-a.z)*vz)/(vx*vx+vz*vz||1)));const d=Math.hypot(x-a.x-vx*t,z-a.z-vz*t);if(d<b){b=d;y=a.y+(c.y-a.y)*t;}}return[b,y];};
   const dPath=(x,z)=>nearP(x,z)[0];

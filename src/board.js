@@ -60,7 +60,7 @@ const DEF={
   big:{spec:[['k',5.6,-12.8],['con',-3.6,-12.6],['mini',10.6,-5.6],['k',-4.6,15],['con',4.4,15],['thief',7.6,7.2],['war',-16.9,9.9],['wheel',12.6,13.9]]}},
  // a giant tree. The track rings the foot of it and the trail winds up tier by tier to the star
  xmas:{closed:[],make(big){const R=big?[17.4,14.5,11.6,8.7,5.9]:[13.8,10.8,7.8,4.9],y=k=>3.4+5.9*k,m=[],P=Math.PI,row=[];const ring=R[0]+5;
-    for(const a of big?[96,80,64,48,33]:[98,80,62,44,30])m.push([Math.cos(a*P/180)*ring,Math.sin(a*P/180)*ring,0]);
+    for(const a of big?[173,159,145,131,117,103,89,75,61,47,33]:[173,157,141,125,109,93,77,61,45,30])m.push([Math.cos(a*P/180)*ring,Math.sin(a*P/180)*ring,0]);
     R.forEach((q,k)=>{const d=k%2?1:-1,n=6;for(let i=0;i<=n;i++){const a=(d<0?31+i*118/n:149-i*118/n)*P/180;m.push([Math.cos(a)*q,Math.sin(a)*q,y(k)]);}});m.push([0,2.6,y(R.length-1)+3.4]);return{R,y,ring,paths:{main:m}};}},
 };
 function cr(p0,p1,p2,p3,t){const a=t*t,b=a*t;return .5*((2*p1)+(-p0+p2)*t+(2*p0-5*p1+4*p2-p3)*a+(-p0+3*p1-3*p2+p3)*b);}
@@ -84,7 +84,7 @@ function make(key){
   const sc=p=>p.map(([x,z,y])=>[x*f,z*f,y||0]);const P={...D.paths,...(big?D.big?.paths:{})};
   const GAP=3.02;const node=(p,path,i)=>{N.push({id:N.length,x:p[0],z:p[1],y:mk?p[2]:land(p[0],p[1],D.rise?3.4:2.6),path,i,next:[]});return N.length-1;};
   {const poly=sample(sc(P.main),!mk||id==='work'),n=exact?D.n.main:Math.round(len(poly)/GAP);const open=id==='xmas';const pos=open?even(poly,n):even(poly,n+1).slice(0,n);
-   ids.main=pos.map((p,i)=>node(p,'main',i));ids.main.forEach((q,i)=>N[q].next.push(ids.main[(i+1)%n]));}
+   const tr=open?[node([0,D.ring+2.9,0],'main',-1)]:[];ids.main=tr.concat(pos.map((p,i)=>node(p,'main',i)));const m=ids.main.length;ids.main.forEach((q,i)=>N[q].next.push(ids.main[(i+1)%m]));}
   const near=(x,z,list=N.map(n=>n.id),y)=>{let b=-1,bd=1e9;for(const n of list){const d=Math.hypot(N[n].x-x,N[n].z-z,y==null?0:N[n].y-y);if(d<bd){bd=d;b=n;}}return b;};
   for(const k of Object.keys(P)){if(k==='main')continue;const pts=sc(P[k]);const a=pts[0],b=pts[pts.length-1];const all=N.map(n=>n.id),from=near(a[0],a[1],all,mk?a[2]:null),to=near(b[0],b[1],all,mk?b[2]:null);
     pts[0]=[N[from].x,N[from].z,mk?N[from].y:0];pts[pts.length-1]=[N[to].x,N[to].z,mk?N[to].y:0];const poly=sample(pts,false);const n=exact?D.n[k]:Math.max(1,Math.round(len(poly)/GAP)-1);
@@ -116,9 +116,18 @@ function make(key){
   if(id==='candy'){B.RIVER=ids.river;B.RIVER_OUT=near(17.1*f,9.6*f,ids.main);B.RIVER_Z=D.river*f;B.RIVER_Y=land(0,B.RIVER_Z,.5);B.HOUSES=ty('house');}
   if(id==='ice'){B.TOP=ty('king')[0];B.FLOE=[...ids.floe,...ids.arch];B.FLOE_OUT=near(4*f,14.7*f,ids.main);}
   if(id==='realm'){for(const n of N)n.rl=n.z/f<1.4?'i':'f';B.EDGE=1.4*f;}
-  if(id==='xmas'){B.TOP=ids.main.at(-1);B.RAIL=D.ring+2.9;B.WALL=-15.5;N[B.TOP].t='king';const L=ids.main;for(const q of L){const n=N[q];n.row=n.y<.4?-1:D.R.findIndex((_,k)=>Math.abs(n.y-D.y(k))<.7);if(n.row<0&&n.y>=.4)n.row=-2;}B.STARS=[B.TOP];}
+  if(id==='xmas'){B.TOP=ids.main.at(-1);B.RAIL=D.ring+2.9;B.WALL=-15.5;N[B.TOP].t='king';const L=ids.main;for(const q of L){const n=N[q];n.row=n.y<.4?-1:D.R.findIndex((_,k)=>Math.abs(n.y-D.y(k))<.7);if(n.row<0&&n.y>=.4)n.row=-2;}B.STARS=[B.TOP];
+    // everybody starts on the train that runs round the tree. The angle of a car comes straight from the shared clock
+    N[B.START].row=-9;const w=2*Math.PI,V=13,LOW=B.LOW=L.filter(q=>N[q].row===-1),an=q=>Math.atan2(N[q].z,N[q].x),gap=Math.abs(an(LOW[1])-an(LOW[2])),nm=a=>((a%w)+w)%w;B.GAPA=gap;B.ang=an;
+    B.cars=n=>{const c=Math.max(2,Math.ceil(n/2)),o=[[0,0]];for(let i=0;i<c;i++)o.push([1,3.3+3.15*i]);o.push([2,3.3+3.15*c-.2]);return o;};
+    B.carAt=(t,o)=>nm(2.5-(t/1000*V%(w*B.RAIL))/B.RAIL+o/B.RAIL);
+    B.seat=i=>3.3+3.15*(i>>1)+(i%2?.78:-.78);
+    // how long until a seat reaches an angle
+    B.till=(t,i,a)=>nm(B.carAt(t,B.seat(i))-a)*B.RAIL/V*1000;
+    // the space beside the train at an angle, if there is one
+    B.hop=a=>{let b=null,d=gap*.75;for(const q of LOW){let e=Math.abs(nm(a-an(q)));e=Math.min(e,w-e);if(e<d){d=e;b=q;}}return b;};}
   // the picture: 47 px per unit, seen from 52 degrees up, cropped to fit the trail
-  const S=47,el=52*Math.PI/180,sy=Math.sin(el)*S,cy=Math.cos(el)*S;const X=N.map(n=>n.x*S),Y=N.map(n=>n.z*sy-n.y*cy);const mx=id==='work'?235:id==='xmas'?440:195,mt=id==='xmas'?500:id==='work'?300:id==='realm'?430:310,mb=id==='xmas'?300:id==='work'?230:175;
+  const S=47,el=52*Math.PI/180,sy=Math.sin(el)*S,cy=Math.cos(el)*S;const NN=N.filter(n=>n.row!==-9),X=NN.map(n=>n.x*S),Y=NN.map(n=>n.z*sy-n.y*cy);const mx=id==='work'?235:id==='xmas'?300:195,mt=id==='xmas'?500:id==='work'?300:id==='realm'?430:310,mb=id==='xmas'?300:id==='work'?230:175;
   const x0=Math.min(...X)-mx,x1=Math.max(...X)+mx,y0=Math.min(...Y)-mt,y1=Math.max(...Y)+mb;const hw=Math.max(-x0,x1);const ev=q=>Math.round(q/20)*20;B.IMG={w:ev(id==='work'?x1-x0:hw*2),h:ev(y1-y0),S,cx:Math.round(id==='work'?-x0:ev(hw*2)/2),cy:Math.round(-y0),el};
   B.proj=(x,z,y=0)=>[B.IMG.cx+x*S,B.IMG.cy+z*sy-y*cy];
   for(const n of N){const p=B.proj(n.x,n.z,n.y+.32);n.px=p[0];n.py=p[1];}

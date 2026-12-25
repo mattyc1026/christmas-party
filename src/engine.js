@@ -13,7 +13,7 @@ export function dist(from,to,key=false){if(from===to)return 0;const q=[[from,0]]
 export function ahead(from,k){const o=new Set();let f=[from];for(let i=0;i<k;i++){const g=[];for(const n of f)for(const m of NODES[n].next)if(canGo(n,m)&&!o.has(m)&&m!==from){o.add(m);g.push(m);}f=g;}return[...o];}
 // everything but walking is stretched by PACE so there is time to take it in
 export const PACE=1.28;
-export const DUR={intro:2900,order:4300,round:1700,turn:1600,roll:2100,orn:900,buy:2400,starmove:3000,gift:3100,item:1300,trap:1400,trapHit:2000,gate:1300,k:5700,train:6200,sleigh:3600,slope:3400,lake:3200,swap:2900,thief:3300,wheel:5800,tree:2900,mgcard:7600,mgres:5800,warp:2300,none:900,say:1900,freeze:2500,yetistar:3400,shop:1900,link:2500,flip:2800,season:4300,clash:6400,pledge:2300,burn:1700,geyser:3000,house:4200,houses:2600,shake:4400,fall:3000,zap:2600,hook:2600,
+export const DUR={intro:2900,order:4300,round:1700,turn:1600,roll:2100,orn:900,buy:2400,starmove:3000,gift:3100,item:1300,trap:1400,trapHit:2000,gate:1300,k:5700,train:6200,sleigh:3600,slope:3400,lake:3200,swap:2900,thief:3300,wheel:5800,tree:2900,mgcard:7600,mgres:5800,warp:2300,none:900,say:1900,freeze:2500,yetistar:3400,shop:1900,link:2500,flip:2800,season:4300,clash:6400,pledge:2300,burn:1700,geyser:3000,house:4200,houses:2600,shake:4400,fall:3000,jump:1700,miss:4300,skip:1900,snap:2300,jack:3100,zap:2600,hook:2600,
   river:3400,cannon:3500,spin:3500,caramel:2900,slide:3000,bliz:3600,yeti:4400,aurora:3500,bonus:9750,place:6000,end:600};
 // ---- what makes each board its own game
 export const useBoard=S=>{setBoard(S.b);setShut(S.thaw?B.season:null);};
@@ -26,14 +26,15 @@ export const starAt=(S,n)=>B.id==='candy'?null:targets(S).find(t=>t.n===n);
 export const price=(q,t)=>q.deal?Math.ceil(t.c/2):t.c;
 export const toStar=(S,n,key)=>Math.min(99,...targets(S).map(t=>dist(n,t.n,key)));
 // how a roll works for this player: mx is the highest number, plus is added on top
+export const riding=(S,p)=>S.pl[p].pos===START&&!!B.RAIL;
 export const rollInfo=(S,p)=>{const q=S.pl[p];if(q.slow)return{mx:3,k:q.slow};if(B.id==='realm')return NODES[q.pos].rl===S.rg?{mx:10,plus:3,k:S.rg}:{mx:6,k:'l'};if(B.id==='xmas')return{mx:10,plus:2,k:'t'};return{mx:10};};
-const CLIMB=5;
+const CLIMB=5,TICKET=10;
 export const dur=evs=>evs.reduce((a,e)=>a+(e.t==='move'?e.path.length*340+80:(DUR[e.t]||0)*PACE+(e.t==='place'&&e.k===1?2600:0)),0);
 
 export function newGame(players,turns,rng,board='north'){
   setBoard(board);setShut(null);const S={b:board,turns,round:1,order:[],cur:0,phase:'order',pl:{},star:0,traps:[],left:0,opts:null,mg:null,mgn:0,bag:{},after:null,skip:0,pot:B.TREE?8:0,ek:null};
   if(B.id==='north')S.tr=3;if(B.id==='candy')S.dud=[];if(B.id==='ice')S.sn=2;if(B.id==='work')S.flip=0;if(B.id==='realm'){S.wc=2;S.war=0;S.rg=rng()<.5?'f':'i';}if(B.id==='xmas')dress(S,rng);
-  for(const p of players)S.pl[p.id]={id:p.id,n:p.n,ch:p.ch,cpu:!!p.cpu,lv:p.lv||2,orn:10,st:0,items:[],pos:START,steps:0,mg:0,gifts:0,kr:0,slow:0,deal:0};
+  for(const p of players)S.pl[p.id]={id:p.id,n:p.n,ch:p.ch,cpu:!!p.cpu,lv:p.lv||2,orn:10,st:0,items:[],pos:START,steps:0,mg:0,gifts:0,kr:0,slow:0,deal:0,skip:0};
   S.order=shuffle(rng,players.map(p=>p.id));
   const fr=n=>n!==START&&!B.closed.includes(NODES[n].path),far=n=>fr(n)&&dist(START,n)>5&&dist(START,n)<(B.big?34:99);
   if(B.id==='candy')S.star=pick(rng,B.HOUSES);else if(B.id==='xmas')S.star=B.TOP;else if(B.id==='realm'){S.star=pick(rng,STARS.filter(n=>fr(n)&&NODES[n].rl==='i'));S.star2=pick(rng,STARS.filter(n=>fr(n)&&NODES[n].rl==='f'&&dist(START,n)>5));}else S.star=pick(rng,STARS.filter(far));
@@ -44,10 +45,15 @@ const rItem=r=>wpick(r,[['dice',38],['key',GATES.length?22:0],['coaltrap',19],['
 const others=(S,p)=>S.order.filter(q=>q!==p);
 function newStar(S,ev,r,w=1){const f=w===2?'star2':'star',o=S[f];const key=S.order.some(p=>S.pl[p].items.includes('key'));const mine=STARS.filter(n=>B.id!=='realm'||NODES[n].rl===(w===2?'f':'i'));const c=mine.filter(n=>n!==o&&(key||!B.closed.includes(NODES[n].path))&&!S.order.some(p=>S.pl[p].pos===n));const nr=c.filter(n=>S.order.some(p=>{const d=dist(S.pl[p].pos,n,key);return d>3&&d<17;}));S[f]=pick(r,nr.length?nr:c.length?c:mine.filter(n=>n!==o));ev.push({t:'starmove',from:o,to:S[f],w});}
 // hang the decorations on the tree: which spaces are what, and which tinsel or garland joins the tiers
-function dress(S,r){const L=B.IDS.main,rows=Math.max(...L.map(n=>NODES[n].row)),t={},lk=[],used=new Set([START,B.TOP]);const at=k=>L.filter(n=>NODES[n].row===k&&!used.has(n));const link=(k,up)=>{for(const a of shuffle(r,at(k))){const A=NODES[a];const b=at(k+1).map(n=>[Math.abs(NODES[n].x-A.x),n]).sort((x,y)=>x[0]-y[0])[0];if(!b||b[0]>3.4||b[1]-a<5||lk.some(q=>Math.abs(NODES[q.a].x-A.x)<4&&NODES[q.a].row===k))continue;used.add(a);used.add(b[1]);lk.push({a,b:b[1],up});return;}};
-  for(let k=-1;k<rows;k++){link(k,true);link(k,true);if(k>=0&&(k%2===0||!B.big))link(k,false);}
+function dress(S,r){const L=B.IDS.main,rows=Math.max(...L.map(n=>NODES[n].row)),t={},lk=[],used=new Set([START,B.TOP]);const at=k=>L.filter(n=>NODES[n].row===k&&!used.has(n));const link=(k,up)=>{for(const a of shuffle(r,at(k))){const A=NODES[a];const b=at(k+1).map(n=>[Math.abs(NODES[n].x-A.x),n]).sort((x,y)=>x[0]-y[0])[0];if(!b||b[0]>3.4||b[1]-a<5||(k<0&&b[1]-a>16)||lk.some(q=>Math.abs(NODES[q.a].x-A.x)<4&&NODES[q.a].row===k))continue;used.add(a);used.add(b[1]);lk.push({a,b:b[1],up});return;}};
+  for(let k=-1;k<rows;k++){link(k,true);if(k>=0||B.big)link(k,true);if(k>=0&&(k%2===0||!B.big))link(k,false);}
   const bag=()=>wpick(r,[['g',42],['r',13],['poi',8],['bulb',9],['cane',11],['gift',6],['k',7],['thief',4],['mini',4]])[0];
-  L.forEach((n,i)=>{t[n]=used.has(n)||i<3?'g':bag();});for(const l of lk){t[l.a]=l.up?'up':'g';t[l.b]=l.up?'g':'dn';}t[B.TOP]='king';S.tt=t;S.lk=lk;}
+  L.forEach(n=>{t[n]=used.has(n)?'g':bag();});low(r,t,used);for(const l of lk){t[l.a]=l.up?'up':'g';t[l.b]=l.up?'g':'dn';}t[B.TOP]='king';S.tt=t;S.lk=lk;}
+// the lower level: a handful of safe spaces, a perk or two, and trouble everywhere else
+const LOWT=['jack','snap','poi','r','k','jack','bulb','r','snap','poi','jack'];
+export const GOOD=['g','up','gift'];
+function low(r,t,used){const L=B.LOW,f=L.filter(n=>!used.has(n)),k=['gift',...Array(B.big?5:4).fill('g')];while(k.length<f.length)k.push(LOWT[(k.length-(B.big?6:5))%LOWT.length]);let best=null,bs=99;
+  for(let i=0;i<60&&bs;i++){const s=shuffle(r,k),m={};f.forEach((n,j)=>m[n]=s[j]);const ok=n=>!m[n]||GOOD.includes(m[n]);let c=0;for(let j=1;j<L.length;j++){if(ok(L[j-1])&&ok(L[j]))c+=2;if(m[L[j]]&&m[L[j]]===m[L[j-1]])c++;}if(c<bs){bs=c;best=m;}}Object.assign(t,best);}
 // reached the top without buying: only that player tumbles back down
 function fall(S,ev,p,no){const q=S.pl[p];ev.push({t:'fall',p,no:no?1:0});q.pos=START;q.slow=0;S.left=0;}
 function shakeTree(S,ev,r){for(const p of S.order){S.pl[p].pos=START;S.pl[p].slow=0;}S.traps=[];S.left=0;dress(S,r);ev.push({t:'shake',tt:S.tt,lk:S.lk});}
@@ -100,6 +106,8 @@ function land(S,ev,r){const p=S.order[S.cur],q=S.pl[p],n=NODES[q.pos],ty=typ(S,q
       const o=choices(S,p,ty);S.ek=ty;if(o.length===1){resolve(S,ev,r,p,o[0]);break;}S.phase='ev';S.opts=o;break;}
     case 'up':{const l=links(S).find(l=>l.a===q.pos),f=q.pos;q.pos=l.b;ev.push({t:'link',p,from:f,to:l.b,up:1});arrive(S,ev,r,p,f);break;}
     case 'gift':gift(S,ev,r,p);break;
+    case 'snap':q.skip=1;ev.push({t:'snap',p});break;
+    case 'jack':q.pos=START;ev.push({t:'jack',p,from:n.id});break;
     case 'fl':ev.push({t:'burn',p,d:add(S,p,-6)});break;
     case 'fr':q.slow='i';ev.push({t:'freeze',p,o:p});break;
     case 'shop':case 'house':case 'king':ev.push({t:'none',p});break;
@@ -111,7 +119,7 @@ function land(S,ev,r){const p=S.order[S.cur],q=S.pl[p],n=NODES[q.pos],ty=typ(S,q
 // Event spaces: what the player may choose, then what the choice does.
 // c = price, g = gain, o = the player it hits, d = steps to the star from where it leaves you
 const rank=(S,l)=>l.slice().sort((x,y)=>S.pl[y].st-S.pl[x].st||S.pl[y].orn-S.pl[x].orn);
-export function choices(S,p,t){const q=S.pl[p],can=c=>q.orn>=c,key=q.items.includes('key');const D=n=>dst(S,n,p);const top=rank(S,others(S,p))[0],o=[];const put=(k,x={})=>o.push({k,...x});
+export function choices(S,p,t){const q=S.pl[p],can=c=>q.orn>=c,key=q.items.includes('key');const D=n=>dst(S,n,p);const top=rank(S,others(S,p)).sort((x,y)=>riding(S,x)-riding(S,y))[0],o=[];const put=(k,x={})=>o.push({k,...x});
   switch(t){
     case 'k':if(can(8))put('pay',{c:8});put('face');break;
     case 'train':{const to=B.TRAINS.find(x=>x!==q.pos);put('ride',{to,d:D(to)});put('send',{d:D(q.pos)});break;}
@@ -130,7 +138,7 @@ export function choices(S,p,t){const q=S.pl[p],can=c=>q.orn>=c,key=q.items.inclu
     case 'lever':put('flip');put('oil',{g:5});break;
     case 'war':put('f',{al:'f'});put('i',{al:'i'});break;
     case 'gey':{const to=B.GEY[q.pos];put('go',{to,d:D(to)});put('stay',{d:D(q.pos)});break;}
-    case 'poi':case 'wrap':if(can(5))put('free',{c:5});if(can(8)&&!S.pl[top].slow)put('fling',{c:8,o:top});put('stuck');break;
+    case 'poi':case 'wrap':if(can(5))put('free',{c:5});if(can(8)&&!S.pl[top].slow&&!riding(S,top))put('fling',{c:8,o:top});put('stuck');break;
     case 'bulb':put('plug',{g:12});put('skip',{g:3});break;
     case 'cane':{const up=others(S,p).filter(o=>S.pl[o].pos>q.pos).sort((x,y)=>S.pl[y].pos-S.pl[x].pos)[0];if(up)put('pull',{o:up});const to=B.fwd(q.pos,Math.min(6,B.TOP-q.pos));put('swing',{to,d:D(to)});break;}
     case 'aurora':put('orn',{g:8});if(q.items.length<MAXI)put('item');if(!q.deal)put('deal');break;
@@ -205,12 +213,19 @@ export function rankMg(mg,def,sc,order){ // -> {win:[pid], pay:{pid:ornaments}}
   return{win,pay};}
 function nextTurn(S,ev,r){S.cur++;S.opts=null;S.left=0;S.go=null;S.pas=0;S.seen=null;S.sk=null;
   if(S.cur>=S.order.length){startMg(S,ev,r,'round');return;}
-  S.phase='turn';ev.push({t:'turn',p:S.order[S.cur]});}
+  begin(S,ev);}
+// a caught or broke player sits this one out
+function begin(S,ev){const p=S.order[S.cur],q=S.pl[p];if(q.skip){q.skip=0;S.phase='end';ev.push({t:'skip',p});return;}S.phase='turn';ev.push({t:'turn',p});}
+// leap off the train at angle a. Nothing beside it means a new ticket, or a lost turn for anyone who can't pay
+function jump(S,ev,r,p,a){const q=S.pl[p],n=B.hop(a);q.slow=0;S.left=0;S.used=0;S.dbl=0;S.ek=null;S.seen=null;S.phase='end';
+  if(n==null){if(q.orn>=TICKET)ev.push({t:'miss',p,x:a,d:add(S,p,-TICKET)});else{q.skip=1;ev.push({t:'miss',p,x:a,d:0});}return;}
+  q.pos=n;q.steps++;ev.push({t:'jump',p,x:a,n});const i=S.traps.findIndex(t=>t.n===n&&t.k==='icetrap'&&t.by!==p);if(i>=0){const t=S.traps.splice(i,1)[0];ev.push({t:'trapHit',p,n,k:'icetrap',by:t.by});return;}land(S,ev,r);}
 
 export function step(S,a,r){useBoard(S);const ev=[];const p=S.order[S.cur],q=S.pl[p];
   switch(S.phase){
     case 'order':ev.push({t:'intro'},{t:'order',o:S.order.slice()},...(B.id==='candy'?[{t:'houses'}]:B.id==='realm'?[{t:'starmove',to:S.star,w:1},{t:'starmove',to:S.star2,w:2}]:[{t:'starmove',to:S.star,w:1}]),{t:'round',n:1},{t:'turn',p:S.order[0]});S.cur=0;S.phase='turn';return ev;
     case 'turn':
+      if(riding(S,p)){if(a.a!=='jump'||!Number.isFinite(a.x))return null;jump(S,ev,r,p,a.x);return ev;}
       if(a.a==='item'){const i=q.items.indexOf(a.k);if(i<0||S.used||a.k==='key')return null;
         if(a.k==='coaltrap'||a.k==='icetrap'){if(!ahead(q.pos,6).includes(a.n)||S.traps.some(t=>t.n===a.n)||starAt(S,a.n))return null;q.items.splice(i,1);S.traps.push({n:a.n,k:a.k,by:p});ev.push({t:'trap',p,n:a.n,k:a.k});S.used=1;return ev;}
         q.items.splice(i,1);S.used=1;
@@ -234,7 +249,7 @@ export function step(S,a,r){useBoard(S);const ev=[];const p=S.order[S.cur],q=S.p
       ev.push({t:'mgres',mg:S.mg,sc:a.sc||{},win,m});const af=S.after;S.mg=null;S.after=null;
       if(af==='turn'){S.phase='end';return ev;}
       S.round++;if(S.round>S.turns){S.round=S.turns;S.phase='final';return ev;}
-      S.cur=0;S.phase='turn';S.left=0;ev.push({t:'round',n:S.round});boardTurn(S,ev,r);ev.push({t:'turn',p:S.order[0]});return ev;}
+      S.cur=0;S.left=0;ev.push({t:'round',n:S.round});boardTurn(S,ev,r);begin(S,ev);return ev;}
     case 'final':{for(const[k,n,d]of BONUS){const mx=Math.max(...S.order.map(x=>S.pl[x][k]));if(mx<1)continue;const w=S.order.filter(x=>S.pl[x][k]===mx);for(const x of w)S.pl[x].st++;ev.push({t:'bonus',k,n,d,w,v:mx});}
       endNow(S);S.ended=0;ev.push(...placing(S));return ev;}
   }return null;}
@@ -243,6 +258,8 @@ export const AUTO={order:'go',mini:'go',end:'go',final:'go'};
 // computer choices. lv 1 easy, 2 medium, 3 hard. Dice are always fair.
 const value=(from,n)=>{let v=0,c=n;for(let i=0;i<6;i++){const t=NODES[c].t;if(c===B.TOP)break;v+=t==='g'?1:t==='r'?-1.2:t==='k'?-2.5:t==='tree'||t==='thief'?1.5:0;c=NODES[c].next[0];}return v;};
 export function cpu(S,r){useBoard(S);const p=S.order[S.cur],q=S.pl[p],lv=q.cpu?(q.lv===3&&r()<.18?2:q.lv||2):2,odds=[.35,.7,.9][lv-1];
+  if(S.phase==='turn'&&riding(S,p)){const L=B.LOW,V={up:13,gift:9,g:4,bulb:3,r:-3,poi:-6,k:-7,snap:-9,jack:-11},v=i=>L[i]==null?-14:(V[S.tt[L[i]]]??0)+i*.55-(S.traps.some(t=>t.n===L[i]&&t.by!==p)?8:0);
+    const s=L.map((n,i)=>[lv===1?r():v(i)*.6+(v(i-1)+v(i+1))*.2+r()*(lv===3?1:5),n]).sort((x,y)=>y[0]-x[0])[0][1];return{a:'jump',x:B.ang(s)+(r()*2-1)*[3,1.5,.8][lv-1]*B.GAPA};}
   if(S.phase==='turn'){if(!S.used&&q.items.length){if(q.items.includes('warp')&&q.orn>=Math.min(...targets(S).map(t=>price(q,t)))&&(lv>1||r()<.4))return{a:'item',k:'warp'};if(q.items.includes('dice')&&r()<odds)return{a:'item',k:'dice'};
       for(const k of['coaltrap','icetrap'])if(q.items.includes(k)&&r()<odds*.9){const c=ahead(q.pos,6).filter(n=>!starAt(S,n)&&!S.traps.some(t=>t.n===n));if(!c.length)continue;let n=pick(r,c);if(lv===3){const hits=n=>others(S,p).filter(o=>{const d=dist(S.pl[o].pos,n);return d>0&&d<=10;}).length;n=c.slice().sort((x,y)=>hits(y)-hits(x))[0];}return{a:'item',k,n};}}return{a:'roll'};}
   if(S.phase==='junction'){const key=q.items.includes('key');const d=S.opts.map(n=>[toStar(S,n,key),n]).sort((x,y)=>x[0]-y[0]);if(lv===1)return{a:'dir',to:pick(r,S.opts)};

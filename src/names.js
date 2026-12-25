@@ -3,4 +3,4 @@ export const BIG=['gate','engine','coach','caboose','sleigh','globe'];
 export const CHARS=['reindeer','snowman','santa','mrsclaus','candycane','elf','gingerman','gingerwoman','nutcracker','princess'];
 export const EXTRA=['krampus','raccoon','penguin'];
 export const POSES=['idle','hop','win','lose'];
-export const TILES=['g','r','k','up','dn','poi','bulb','cane','gift','thief','mini','fl','fr','king','shop','wet'];
+export const TILES=['g','r','k','up','dn','poi','bulb','cane','gift','thief','mini','fl','fr','king','shop','wet','snap','jack'];
