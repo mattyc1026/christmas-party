@@ -1,7 +1,7 @@
 import {WebSocketServer} from 'ws';
 let T={};const S=new Set();const seg=p=>p.split('/').filter(Boolean);let kc=0;
 const get=p=>{let o=T;for(const k of seg(p)){if(o==null||typeof o!=='object')return null;o=o[k];}return o===undefined?null:o;};
-const sv=v=>v&&typeof v==='object'?(v['.sv']?Date.now():Object.fromEntries(Object.entries(v).map(([k,x])=>[k,sv(x)]).filter(([,x])=>x!=null))):v;
+const sv=v=>Array.isArray(v)&&v.length?v.map(sv):v&&typeof v==='object'?(v['.sv']?Date.now():Object.fromEntries(Object.entries(v).map(([k,x])=>[k,sv(x)]).filter(([,x])=>x!=null))):v;
 const put=(p,v)=>{v=sv(v);if(v&&typeof v==='object'&&!Object.keys(v).length)v=null;const s=seg(p),l=s.pop();const st=[];let o=T;for(const k of s){if(o[k]==null||typeof o[k]!=='object')o[k]={};st.push([o,k]);o=o[k];}if(v==null)delete o[l];else o[l]=v;for(let i=st.length-1;i>=0;i--){const[a,k]=st[i];if(!Object.keys(a[k]).length)delete a[k];}};
 const LAG=+process.env.LAG||40;const tell=(w,o)=>setTimeout(()=>w.readyState===1&&w.send(JSON.stringify(o)),LAG);
 const fire=ps=>{for(const w of S)for(const[s,p,k]of w.subs){if(!ps.some(q=>(q+'/').startsWith(p+'/')||(p+'/').startsWith(q+'/')))continue;if(k==='on'){const v=JSON.stringify(get(p));if(w.last.get(s)!==v){w.last.set(s,v);tell(w,{s,v:JSON.parse(v)});}}else adds(w,s,p);}};
