@@ -11,7 +11,9 @@ function media(){const want=!(muted&&nomus),s=navigator.audioSession;try{if(s){c
   if(!/iPhone|iPod|iPad/.test(navigator.userAgent)&&!(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1))return;if(!want||document.hidden)hush?.pause();else{hush||=quiet();if(hush.paused)hush.play().catch(()=>{});}}catch{}}
 function open(){const A=window.AudioContext||window.webkitAudioContext;if(!A)return;ac=new A();out=ac.createGain();out.gain.value=muted?0:.8;out.connect(ac.destination);mus=ac.createGain();mus.gain.value=nomus?0:.128;mus.connect(ac.destination);nt=0;since=0;}
 // runs on every tap or key. A phone call, a lock screen or another app can stop the sound, and now and then it won't restart, so then it starts fresh
-export function unlock(){media();if(!ac||ac.state==='closed')open();if(!ac)return;if(ac.state==='running'){since=0;return;}const n=performance.now();if(!since)since=n;else if(n-since>1500){const o=ac;open();o.close?.().catch(()=>{});}ac.resume?.()?.catch?.(()=>{});}
+export function unlock(){try{wakeSound();}catch{}}
+let fresh=0;
+function wakeSound(){media();if(!ac||ac.state==='closed')open();if(!ac)return;if(ac.state==='running'){since=0;return;}const n=performance.now();if(!since)since=n;else if(n-since>1500&&fresh<3){fresh++;const o=ac;open();o.close?.().catch(()=>{});}ac.resume?.()?.catch?.(()=>{});}
 // coming back to the game
 const back=()=>{media();if(ac&&!document.hidden&&ac.state!=='running')ac.resume?.()?.catch?.(()=>{});};document.addEventListener('visibilitychange',back);addEventListener('pageshow',back);
 function tone(f,t,d,type='sine',v=.3,to=null,dst=out){if(!ac)return;const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(to)o.frequency.exponentialRampToValueAtTime(to,t+d);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.008);g.gain.exponentialRampToValueAtTime(.0008,t+d);o.connect(g).connect(dst);o.start(t);o.stop(t+d+.03);}
@@ -20,7 +22,8 @@ export const bell=(f,v=.25,dst)=>{if(!ac)return;const t=ac.currentTime;tone(f,t,
 export const N=n=>440*2**((n-69)/12);
 const seq=(ns,dt,type='triangle',v=.22,d=.25)=>ns.forEach((n,i)=>tone(N(n),ac.currentTime+i*dt,d,type,v));
 let last={};
-export function sfx(k){if(!ac||muted||ac.state!=='running')return;const n=performance.now();if(last[k]&&n-last[k]<45)return;last[k]=n;const t=ac.currentTime;
+export function sfx(k){try{play(k);}catch{}}
+function play(k){if(!ac||muted||ac.state!=='running')return;const n=performance.now();if(last[k]&&n-last[k]<45)return;last[k]=n;const t=ac.currentTime;
   ({tap:()=>tone(620,t,.07,'triangle',.18,420),hop:()=>tone(300,t,.12,'sine',.22,620),good:()=>seq([79,84],.06,'triangle',.2,.16),bad:()=>tone(190,t,.25,'sawtooth',.12,90),orn:()=>seq([84,88,91],.055,'sine',.2,.3),lose:()=>seq([67,63,58],.09,'triangle',.18,.25),
    star:()=>seq([72,76,79,84,88,91,96],.08,'triangle',.24,.5),gift:()=>{noise(t,.18,.2,3000);seq([72,79,84],.09,'triangle',.2,.3);},roll:()=>{for(let i=0;i<6;i++)noise(t+i*.07,.04,.22,900+i*160,3);},stop:()=>seq([72,84],.05,'square',.09,.12),
    krampus:()=>{tone(70,t,1.3,'sawtooth',.3,42);tone(74,t,1.3,'square',.12,40);noise(t,1,.12,300);},train:()=>{tone(620,t,.7,'triangle',.12);tone(780,t,.7,'triangle',.12);tone(620,t+.8,.9,'triangle',.12);tone(780,t+.8,.9,'triangle',.12);for(let i=0;i<12;i++)noise(t+1+i*.16,.08,.16,500);},
