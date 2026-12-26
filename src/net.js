@@ -1,6 +1,6 @@
 // Room sync. One small interface; Firebase in the real app, a local relay in tests.
 import {initializeApp} from 'firebase/app';
-import {getDatabase,ref,set,update,push,remove,get,onValue,onChildAdded,onDisconnect,runTransaction,serverTimestamp,off} from 'firebase/database';
+import {getDatabase,ref,set,update,push,remove,get,onValue,onChildAdded,onDisconnect,runTransaction,serverTimestamp,goOffline,goOnline} from 'firebase/database';
 let db,offs=0,base='';
 const R=p=>ref(db,base+(p?'/'+p:''));
 export const net={
@@ -14,5 +14,7 @@ export const net={
   tx:async(p,fn)=>{const r=await runTransaction(R(p),fn,{applyLocally:false});return r.committed;},
   online(cb){return onValue(ref(db,'.info/connected'),s=>cb(!!s.val()));},
   onDrop(p){return onDisconnect(R(p)).remove();},
+  // drops a connection that has gone quiet and opens a new one
+  kick(){goOffline(db);goOnline(db);},
   stamp:()=>serverTimestamp(),
 };
