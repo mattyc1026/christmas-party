@@ -20,7 +20,7 @@ export class Run{
       pointerup:e=>{if(!c.held||e.pointerId!==pid)return;c.held=false;const[x,y]=pt(e);c.G.up?.(x,y,x-c.sx,y-c.sy,performance.now()-c.st0);}};c.hd.pointercancel=c.hd.pointerup;
     for(const k in c.hd)(k==='pointerdown'||k==='pointermove'?c.cv:window).addEventListener(k,c.hd[k],{passive:false});
     c.last=performance.now();c.lp=0;c.cd=9;const f=n=>{if(c.stopped)return;c.raf=requestAnimationFrame(f);c.frame(n);};c.raf=requestAnimationFrame(f);
-    c.iv=setInterval(()=>{if(document.hidden)c.frame(performance.now());},250);
+    c.iv=setInterval(()=>{if(document.hidden||performance.now()-c.last>600)c.frame(performance.now());},250);
   }
   // computer skill: 1 easy, 2 medium, 3 hard
   lv(p){const q=this.players[p];return q.cpu?q.lv||2:2;}
